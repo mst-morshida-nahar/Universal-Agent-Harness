@@ -53,7 +53,7 @@ export GROQ_API_KEY="your-new-key"
 export GROQ_MODEL="llama-3.3-70b-versatile"
 ```
 
-A safe variable-name template is available in `.env.example`. The runtime does not load dotenv files automatically; the process environment is the source of truth.
+A safe variable-name template is available in `.env.example`. The runtime does not load dotenv files automatically; the process environment is the source of truth.\n\nAfter setting the environment variable and installing the optional SDK, run a one-request live check with `python scripts/groq_smoke_test.py`. This is opt-in and is not part of CI.
 
 ## Run a specialist agent
 
