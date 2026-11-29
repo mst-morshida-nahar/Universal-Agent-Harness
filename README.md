@@ -1,121 +1,40 @@
 # Universal Agent Harness
 
-A provider-neutral, free-first hybrid foundation for building AI agents and coding assistants.
+A provider-neutral, free-first hybrid platform for a 100-specialist agent workforce.
 
-## Runtime and model gateway
+## 100 specialist agents
+The canonical runtime catalog is `agents/catalog.json`. Individual GitHub agent instruction profiles are stored in `.github/agents/`. Every specialist has a unique stable ID, distinct domain mission, and specialist skill bundle, plus shared expert-coding, agent-skill-creator, plugin-creator, and agent-communication capabilities.
 
-The project provides a small asynchronous agent runtime with provider adapters, named model routes, and role-based specialist agents.
+```python
+from universal_agent_harness import UniversalAgentRegistry
+registry = UniversalAgentRegistry.load()
+print(len(registry), registry.get("software-architect").name)
+```
 
-- **Provider-neutral core:** adapters implement one async model interface.
-- **Groq Cloud adapter:** optional official Groq Python SDK integration.
-- **Model gateway:** map logical route names to provider/model pairs.
-- **Specialist agent catalog:** planner, coder, reviewer, researcher, and tester profiles.
-- **Explicit tool allow-list:** only registered Python callables can be invoked.
-- **Bounded execution:** configurable model-step limit prevents unbounded tool loops.
-- **Secret-safe:** credentials are read from process environment and never committed.
+## Persistent agent communication
+`PersistentMessageBus` stores messages, task handoffs, results, and correlated history in SQLite. It is local-first and has no paid-service dependency. Set `AGENT_FABRIC_DB` to choose the database path.
 
-The core has no mandatory model SDK or inference bill. Groq is an optional cloud adapter; a local Ollama adapter can implement the same protocol in a later milestone.
+```python
+from universal_agent_harness import PersistentMessageBus
+bus = PersistentMessageBus()
+task = bus.send(sender="software-architect", recipient="backend-engineer",
+                kind="task", payload={"goal": "design the API"})
+claimed = bus.claim_next("backend-engineer", worker_id="backend-worker-1")
+# Process the task, then acknowledge it:
+bus.acknowledge(claimed.message_id, worker_id="backend-worker-1")
+history = bus.history(task.correlation_id)
+```
 
-## Requirements
+Message states are `pending → claimed → acknowledged`. Claims are transactionally exclusive and only the claiming worker can acknowledge. Correlation IDs tie follow-up messages into one recoverable task conversation. This is a durable local message store, not yet a background scheduler or distributed multi-host broker.
 
-- Python 3.11+
-- pytest 8+ for development and tests
-- Optional: Groq Python SDK for Groq Cloud inference
+## Existing model runtime
+The async provider-neutral runtime and optional Groq adapter remain available. Groq credentials are read only from `GROQ_API_KEY`; never commit or paste API keys. Catalog and message-bus tests do not need a live API key.
 
-## Install
-
+## Install and test
 ```bash
-python -m venv .venv
-# Windows PowerShell:
-.venv\Scripts\Activate.ps1
-# macOS/Linux:
-source .venv/bin/activate
-
 python -m pip install -e ".[dev,groq]"
 python -m pytest
 ```
 
-## Configure Groq locally
-
-Set the key in your shell or a local, ignored `.env` file. Never paste API keys into source code, commits, issue reports, or frontend code.
-
-Windows PowerShell:
-
-```powershell
-$env:GROQ_API_KEY = "your-new-key"
-$env:GROQ_MODEL = "llama-3.3-70b-versatile"
-```
-
-macOS/Linux:
-
-```bash
-export GROQ_API_KEY="your-new-key"
-export GROQ_MODEL="llama-3.3-70b-versatile"
-```
-
-A safe variable-name template is available in `.env.example`. The runtime does not load dotenv files automatically; the process environment is the source of truth.\n\nAfter setting the environment variable and installing the optional SDK, run a one-request live check with `python scripts/groq_smoke_test.py`. This is opt-in and is not part of CI.
-
-## Run a specialist agent
-
-```python
-import asyncio
-
-from universal_agent_harness import create_groq_agent_service
-
-
-async def main():
-    agents = create_groq_agent_service()
-    result = await agents.run("planner", "Plan a secure Python coding agent.")
-    print(result.content)
-
-
-asyncio.run(main())
-```
-
-Available specialist roles:
-
-| Agent | Responsibility |
-|---|---|
-| `planner` | Task breakdown, dependencies, acceptance criteria |
-| `coder` | Software design and implementation guidance |
-| `reviewer` | Correctness, security, and regression review |
-| `researcher` | Evidence-based technical research |
-| `tester` | Test design and failure diagnosis |
-
-All roles use the `groq-default` route by default. You can override the model with `GROQ_MODEL` or pass `model=` to `create_groq_agent_service`.
-
-## Configure a custom route
-
-```python
-from universal_agent_harness import (
-    AgentRuntime, Message, ModelGateway, ProviderRegistry, ToolRegistry
-)
-
-# Register any ModelProvider implementation, including a local model adapter.
-providers = ProviderRegistry()
-# providers.register("local", YourLocalProvider())
-
-runtime = AgentRuntime(providers=providers, tools=ToolRegistry())
-gateway = ModelGateway(runtime=runtime)
-gateway.register_route("local-fast", provider="local", model="your-local-model")
-```
-
-## Security boundaries
-
-The current ToolRegistry is an allow-list, **not an operating-system sandbox**. Do not register unrestricted shell, filesystem, network, or deployment tools for untrusted users until isolation, authorization, resource limits, and audit logging are implemented.
-
-The current Groq adapter uses the official async SDK. Rate-limit and provider errors propagate to the caller; automatic retries and cross-provider fallback are not enabled yet.
-
-## Project map
-
-- `src/universal_agent_harness/runtime.py` — provider-neutral execution contracts and loop.
-- `src/universal_agent_harness/groq_provider.py` — Groq Cloud adapter and message/tool-call translation.
-- `src/universal_agent_harness/gateway.py` — named provider/model routing.
-- `src/universal_agent_harness/agents.py` — specialist agent profiles and Groq bootstrap.
-- `tests/` — deterministic tests using fake providers; no API key required.
-- `.github/workflows/runtime-tests.yml` — CI test workflow.
-- `docs/architecture/runtime-v1.md` — core runtime design.
-
-## Secrets
-
-Never commit API keys, access tokens, populated `.env` files, or credentials. See [SECURITY.md](SECURITY.md).
+## Security limits
+The tool registry is an explicit allow-list, not an OS sandbox. Do not expose unrestricted shell, filesystem, network, or production deployment tools to untrusted agents. External side effects, secret access, and production changes must be gated by human approval before production use.
