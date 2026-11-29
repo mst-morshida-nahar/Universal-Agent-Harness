@@ -1,54 +1,54 @@
-# Runtime v1 Architecture
+# Runtime and Gateway Architecture
 
-## Goal
+## Overview
 
-Provide a small provider-neutral agent runtime that can execute a model response, dispatch explicitly registered tools, and stop at a deterministic step limit. This is the first vertical slice of the wider Universal Agent Harness, not a claim that autonomous coding or production deployment is complete.
+The runtime remains provider-neutral. Provider adapters translate between the shared message contract and a model vendor's transport. A named model gateway routes logical profiles to provider/model pairs. Specialist agents provide role-specific system instructions and invoke the same gateway.
 
-## Runtime flow
+## Flow
 
 ```text
-Application
-   |
-   v
-AgentRequest
-   |
-   v
-AgentRuntime ---- ProviderRegistry ---- ModelProvider adapter
-   |                                      (vendor/local transport)
-   |
-   +----------- ToolRegistry ----------- registered tool handlers
-   |
-   v
+Caller
+  |
+  v
+AgentService ---- AgentCatalog (planner / coder / reviewer / researcher / tester)
+  |
+  v
+ModelGateway ---- named route -> provider + model
+  |
+  v
+AgentRuntime ---- ProviderRegistry ---- GroqProvider / future OllamaProvider
+  |
+  +--------------- ToolRegistry (explicit allow-list)
+  |
+  v
 AgentResult
 ```
 
-## Interfaces
+## Groq integration
 
-- `ModelProvider.complete(messages, model=...)` is the only model transport contract required by the core.
-- `ProviderRegistry` maps an application-defined provider name to an adapter instance.
-- `ToolRegistry` is an explicit allow-list. It supports synchronous and asynchronous Python handlers.
-- `AgentRuntime.run(AgentRequest)` is asynchronous and returns an `AgentResult` when the provider returns a response without tool calls.
+- Uses the official asynchronous `groq.AsyncGroq` SDK.
+- Reads `GROQ_API_KEY` from the process environment at service construction.
+- Uses `GROQ_MODEL` or the current configured default model identifier.
+- Converts runtime messages and tool-call arguments to Groq chat-completion payloads.
+- Converts Groq tool calls back into provider-neutral `ToolCall` objects.
+- Never prints, persists, or returns the API key.
+- The SDK is an optional package extra; mock-provider tests do not need it.
 
-## Execution and failure behavior
+## Specialist roles
 
-1. Resolve the requested provider. An unknown provider raises `ProviderNotFound`.
-2. Send the current conversation to the provider.
-3. Append the assistant response to the conversation.
-4. If there are no tool calls, return the final content and model-step count.
-5. If tool calls remain after the configured step limit, raise `MaxStepsExceeded`.
-6. Resolve and execute each tool call in order. An unregistered tool raises `ToolNotFound`; tool exceptions propagate to the caller.
-7. Append each tool result as a tool message and continue the model loop.
+The initial catalog has five independent role profiles: planner, coder, reviewer, researcher, and tester. These are role prompts sharing a configurable model route, not separate trained models or autonomous background processes. Each can be run through `AgentService.run(name, task)`.
 
-The default maximum is eight model steps. A request with a value below one is rejected. There is no implicit retry, fallback provider, or automatic tool registration.
+## Rate limits and failures
 
-## Free-first hybrid constraints
+Groq rate limits can apply to requests and tokens over multiple time windows. The adapter currently propagates SDK/API errors, including rate-limit errors, to the caller. Automatic retry, backoff, circuit breaking, quota tracking, and fallback to another provider are intentionally deferred so that retry semantics can be designed and tested explicitly.
 
-- Core runtime dependencies are Python standard library only.
-- Model SDKs are optional adapter-level dependencies, not core dependencies.
-- A local model adapter and cloud model adapters can implement the same protocol.
-- The core never reads or stores provider credentials.
-- Tests use an in-memory deterministic provider; they require no API keys or paid inference.
+## Security boundaries
 
-## Explicitly out of scope for v1
+The API key must be injected through the process environment or a secret manager. Never commit a populated `.env` file or expose a key in frontend code. The ToolRegistry is only an allow-list; it does not provide process isolation or an OS sandbox. Dangerous tools remain out of scope until authorization, sandboxing, resource limits, and audit records are in place.
 
-Provider SDK integrations, model routing/fallback, planner/subagents, persistent memory, shell/filesystem/browser tools, sandboxing, user/tenant authentication, database persistence, frontend, and deployment automation. Tool execution is not a security sandbox; untrusted tools must not be registered until the separate isolation and authorization layer exists.
+## Free-first hybrid path
+
+- The core runtime has no mandatory provider dependency.
+- Groq Cloud is optional.
+- A future Ollama adapter can register under a different provider name and use the same gateway.
+- Deterministic tests use fake providers and require neither API keys nor paid inference.
