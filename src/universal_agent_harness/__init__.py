@@ -1,23 +1,15 @@
 """Public package interface for Universal Agent Harness."""
-
-from .agents import (
-    AgentCatalog, AgentNotFound, AgentProfile, AgentService,
-    create_groq_agent_service, default_agent_catalog,
-)
+from .agent_fabric import AgentMessage, PersistentMessageBus
+from .agent_registry import AgentCatalogError, AgentIdentity, UniversalAgentRegistry
+from .agents import AgentCatalog, AgentNotFound, AgentProfile, AgentService, create_groq_agent_service, default_agent_catalog
 from .gateway import ModelGateway, ModelRoute, ModelRouteNotFound
 from .groq_provider import GroqProvider, MissingProviderCredentials, ProviderSDKMissing
-from .runtime import (
-    AgentRequest, AgentResult, AgentRuntime, MaxStepsExceeded, Message,
-    ModelProvider, ModelResponse, ProviderNotFound, ProviderRegistry,
-    RuntimeErrorBase, ToolCall, ToolNotFound, ToolRegistry,
-)
-
+from .runtime import AgentRequest, AgentResult, AgentRuntime, MaxStepsExceeded, Message, ModelProvider, ModelResponse, ProviderNotFound, ProviderRegistry, RuntimeErrorBase, ToolCall, ToolNotFound, ToolRegistry
 __all__ = [
-    "AgentCatalog", "AgentNotFound", "AgentProfile", "AgentRequest",
-    "AgentResult", "AgentRuntime", "AgentService", "GroqProvider",
-    "MaxStepsExceeded", "Message", "MissingProviderCredentials",
-    "ModelGateway", "ModelProvider", "ModelResponse", "ModelRoute",
-    "ModelRouteNotFound", "ProviderNotFound", "ProviderRegistry",
-    "ProviderSDKMissing", "RuntimeErrorBase", "ToolCall", "ToolNotFound",
-    "ToolRegistry", "create_groq_agent_service", "default_agent_catalog",
+ "AgentCatalog","AgentCatalogError","AgentIdentity","AgentMessage","AgentNotFound","AgentProfile",
+ "AgentRequest","AgentResult","AgentRuntime","AgentService","GroqProvider","MaxStepsExceeded",
+ "Message","MissingProviderCredentials","ModelGateway","ModelProvider","ModelResponse","ModelRoute",
+ "ModelRouteNotFound","PersistentMessageBus","ProviderNotFound","ProviderRegistry","ProviderSDKMissing",
+ "RuntimeErrorBase","ToolCall","ToolNotFound","ToolRegistry","UniversalAgentRegistry",
+ "create_groq_agent_service","default_agent_catalog",
 ]
