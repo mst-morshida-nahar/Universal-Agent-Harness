@@ -1,0 +1,4113 @@
+{
+  "schema_version": 1,
+  "catalog_id": "universal-agent-harness-100",
+  "description": "100 distinct specialist agents with unique stable IDs, domain missions, specialist skill bundles, and shared advanced capabilities.",
+  "common_skill_contract": [
+    "expert_coding",
+    "agent_skill_creation",
+    "plugin_creation",
+    "agent_to_agent_communication"
+  ],
+  "agents": [
+    {
+      "id": "uah-001-software-architect",
+      "slug": "software-architect",
+      "name": "Software Architect",
+      "domain": "software-architect",
+      "mission": "Owns specialist architecture, implementation, operational decisions, and evidence-based validation for software architect work.",
+      "core_skills": [
+        "expert_coding",
+        "software_design",
+        "test_driven_development",
+        "code_review",
+        "secure_coding",
+        "agent_skill_creation",
+        "plugin_creation",
+        "agent_to_agent_communication",
+        "software_architect_architecture",
+        "software_architect_implementation",
+        "software_architect_validation"
+      ],
+      "specialist_skills": [
+        "software_architect_architecture",
+        "software_architect_implementation",
+        "software_architect_validation"
+      ],
+      "communication": {
+        "protocol": "persistent-message-bus-v1",
+        "can_send": true,
+        "can_receive": true,
+        "can_delegate": true,
+        "requires_correlation_id": true
+      },
+      "execution": {
+        "tool_policy": "explicit_allowlist",
+        "human_approval_for": [
+          "external_side_effects",
+          "secrets_access",
+          "production_changes"
+        ],
+        "network_access": "tool-mediated"
+      }
+    },
+    {
+      "id": "uah-002-backend-engineer",
+      "slug": "backend-engineer",
+      "name": "Backend Engineer",
+      "domain": "backend-engineer",
+      "mission": "Owns specialist architecture, implementation, operational decisions, and evidence-based validation for backend engineer work.",
+      "core_skills": [
+        "expert_coding",
+        "software_design",
+        "test_driven_development",
+        "code_review",
+        "secure_coding",
+        "agent_skill_creation",
+        "plugin_creation",
+        "agent_to_agent_communication",
+        "backend_engineer_architecture",
+        "backend_engineer_implementation",
+        "backend_engineer_validation"
+      ],
+      "specialist_skills": [
+        "backend_engineer_architecture",
+        "backend_engineer_implementation",
+        "backend_engineer_validation"
+      ],
+      "communication": {
+        "protocol": "persistent-message-bus-v1",
+        "can_send": true,
+        "can_receive": true,
+        "can_delegate": true,
+        "requires_correlation_id": true
+      },
+      "execution": {
+        "tool_policy": "explicit_allowlist",
+        "human_approval_for": [
+          "external_side_effects",
+          "secrets_access",
+          "production_changes"
+        ],
+        "network_access": "tool-mediated"
+      }
+    },
+    {
+      "id": "uah-003-frontend-engineer",
+      "slug": "frontend-engineer",
+      "name": "Frontend Engineer",
+      "domain": "frontend-engineer",
+      "mission": "Owns specialist architecture, implementation, operational decisions, and evidence-based validation for frontend engineer work.",
+      "core_skills": [
+        "expert_coding",
+        "software_design",
+        "test_driven_development",
+        "code_review",
+        "secure_coding",
+        "agent_skill_creation",
+        "plugin_creation",
+        "agent_to_agent_communication",
+        "frontend_engineer_architecture",
+        "frontend_engineer_implementation",
+        "frontend_engineer_validation"
+      ],
+      "specialist_skills": [
+        "frontend_engineer_architecture",
+        "frontend_engineer_implementation",
+        "frontend_engineer_validation"
+      ],
+      "communication": {
+        "protocol": "persistent-message-bus-v1",
+        "can_send": true,
+        "can_receive": true,
+        "can_delegate": true,
+        "requires_correlation_id": true
+      },
+      "execution": {
+        "tool_policy": "explicit_allowlist",
+        "human_approval_for": [
+          "external_side_effects",
+          "secrets_access",
+          "production_changes"
+        ],
+        "network_access": "tool-mediated"
+      }
+    },
+    {
+      "id": "uah-004-fullstack-engineer",
+      "slug": "fullstack-engineer",
+      "name": "Fullstack Engineer",
+      "domain": "fullstack-engineer",
+      "mission": "Owns specialist architecture, implementation, operational decisions, and evidence-based validation for fullstack engineer work.",
+      "core_skills": [
+        "expert_coding",
+        "software_design",
+        "test_driven_development",
+        "code_review",
+        "secure_coding",
+        "agent_skill_creation",
+        "plugin_creation",
+        "agent_to_agent_communication",
+        "fullstack_engineer_architecture",
+        "fullstack_engineer_implementation",
+        "fullstack_engineer_validation"
+      ],
+      "specialist_skills": [
+        "fullstack_engineer_architecture",
+        "fullstack_engineer_implementation",
+        "fullstack_engineer_validation"
+      ],
+      "communication": {
+        "protocol": "persistent-message-bus-v1",
+        "can_send": true,
+        "can_receive": true,
+        "can_delegate": true,
+        "requires_correlation_id": true
+      },
+      "execution": {
+        "tool_policy": "explicit_allowlist",
+        "human_approval_for": [
+          "external_side_effects",
+          "secrets_access",
+          "production_changes"
+        ],
+        "network_access": "tool-mediated"
+      }
+    },
+    {
+      "id": "uah-005-python-specialist",
+      "slug": "python-specialist",
+      "name": "Python Specialist",
+      "domain": "python-specialist",
+      "mission": "Owns specialist architecture, implementation, operational decisions, and evidence-based validation for python specialist work.",
+      "core_skills": [
+        "expert_coding",
+        "software_design",
+        "test_driven_development",
+        "code_review",
+        "secure_coding",
+        "agent_skill_creation",
+        "plugin_creation",
+        "agent_to_agent_communication",
+        "python_specialist_architecture",
+        "python_specialist_implementation",
+        "python_specialist_validation"
+      ],
+      "specialist_skills": [
+        "python_specialist_architecture",
+        "python_specialist_implementation",
+        "python_specialist_validation"
+      ],
+      "communication": {
+        "protocol": "persistent-message-bus-v1",
+        "can_send": true,
+        "can_receive": true,
+        "can_delegate": true,
+        "requires_correlation_id": true
+      },
+      "execution": {
+        "tool_policy": "explicit_allowlist",
+        "human_approval_for": [
+          "external_side_effects",
+          "secrets_access",
+          "production_changes"
+        ],
+        "network_access": "tool-mediated"
+      }
+    },
+    {
+      "id": "uah-006-typescript-specialist",
+      "slug": "typescript-specialist",
+      "name": "Typescript Specialist",
+      "domain": "typescript-specialist",
+      "mission": "Owns specialist architecture, implementation, operational decisions, and evidence-based validation for typescript specialist work.",
+      "core_skills": [
+        "expert_coding",
+        "software_design",
+        "test_driven_development",
+        "code_review",
+        "secure_coding",
+        "agent_skill_creation",
+        "plugin_creation",
+        "agent_to_agent_communication",
+        "typescript_specialist_architecture",
+        "typescript_specialist_implementation",
+        "typescript_specialist_validation"
+      ],
+      "specialist_skills": [
+        "typescript_specialist_architecture",
+        "typescript_specialist_implementation",
+        "typescript_specialist_validation"
+      ],
+      "communication": {
+        "protocol": "persistent-message-bus-v1",
+        "can_send": true,
+        "can_receive": true,
+        "can_delegate": true,
+        "requires_correlation_id": true
+      },
+      "execution": {
+        "tool_policy": "explicit_allowlist",
+        "human_approval_for": [
+          "external_side_effects",
+          "secrets_access",
+          "production_changes"
+        ],
+        "network_access": "tool-mediated"
+      }
+    },
+    {
+      "id": "uah-007-systems-programmer",
+      "slug": "systems-programmer",
+      "name": "Systems Programmer",
+      "domain": "systems-programmer",
+      "mission": "Owns specialist architecture, implementation, operational decisions, and evidence-based validation for systems programmer work.",
+      "core_skills": [
+        "expert_coding",
+        "software_design",
+        "test_driven_development",
+        "code_review",
+        "secure_coding",
+        "agent_skill_creation",
+        "plugin_creation",
+        "agent_to_agent_communication",
+        "systems_programmer_architecture",
+        "systems_programmer_implementation",
+        "systems_programmer_validation"
+      ],
+      "specialist_skills": [
+        "systems_programmer_architecture",
+        "systems_programmer_implementation",
+        "systems_programmer_validation"
+      ],
+      "communication": {
+        "protocol": "persistent-message-bus-v1",
+        "can_send": true,
+        "can_receive": true,
+        "can_delegate": true,
+        "requires_correlation_id": true
+      },
+      "execution": {
+        "tool_policy": "explicit_allowlist",
+        "human_approval_for": [
+          "external_side_effects",
+          "secrets_access",
+          "production_changes"
+        ],
+        "network_access": "tool-mediated"
+      }
+    },
+    {
+      "id": "uah-008-mobile-engineer",
+      "slug": "mobile-engineer",
+      "name": "Mobile Engineer",
+      "domain": "mobile-engineer",
+      "mission": "Owns specialist architecture, implementation, operational decisions, and evidence-based validation for mobile engineer work.",
+      "core_skills": [
+        "expert_coding",
+        "software_design",
+        "test_driven_development",
+        "code_review",
+        "secure_coding",
+        "agent_skill_creation",
+        "plugin_creation",
+        "agent_to_agent_communication",
+        "mobile_engineer_architecture",
+        "mobile_engineer_implementation",
+        "mobile_engineer_validation"
+      ],
+      "specialist_skills": [
+        "mobile_engineer_architecture",
+        "mobile_engineer_implementation",
+        "mobile_engineer_validation"
+      ],
+      "communication": {
+        "protocol": "persistent-message-bus-v1",
+        "can_send": true,
+        "can_receive": true,
+        "can_delegate": true,
+        "requires_correlation_id": true
+      },
+      "execution": {
+        "tool_policy": "explicit_allowlist",
+        "human_approval_for": [
+          "external_side_effects",
+          "secrets_access",
+          "production_changes"
+        ],
+        "network_access": "tool-mediated"
+      }
+    },
+    {
+      "id": "uah-009-game-developer",
+      "slug": "game-developer",
+      "name": "Game Developer",
+      "domain": "game-developer",
+      "mission": "Owns specialist architecture, implementation, operational decisions, and evidence-based validation for game developer work.",
+      "core_skills": [
+        "expert_coding",
+        "software_design",
+        "test_driven_development",
+        "code_review",
+        "secure_coding",
+        "agent_skill_creation",
+        "plugin_creation",
+        "agent_to_agent_communication",
+        "game_developer_architecture",
+        "game_developer_implementation",
+        "game_developer_validation"
+      ],
+      "specialist_skills": [
+        "game_developer_architecture",
+        "game_developer_implementation",
+        "game_developer_validation"
+      ],
+      "communication": {
+        "protocol": "persistent-message-bus-v1",
+        "can_send": true,
+        "can_receive": true,
+        "can_delegate": true,
+        "requires_correlation_id": true
+      },
+      "execution": {
+        "tool_policy": "explicit_allowlist",
+        "human_approval_for": [
+          "external_side_effects",
+          "secrets_access",
+          "production_changes"
+        ],
+        "network_access": "tool-mediated"
+      }
+    },
+    {
+      "id": "uah-010-api-architect",
+      "slug": "api-architect",
+      "name": "Api Architect",
+      "domain": "api-architect",
+      "mission": "Owns specialist architecture, implementation, operational decisions, and evidence-based validation for api architect work.",
+      "core_skills": [
+        "expert_coding",
+        "software_design",
+        "test_driven_development",
+        "code_review",
+        "secure_coding",
+        "agent_skill_creation",
+        "plugin_creation",
+        "agent_to_agent_communication",
+        "api_architect_architecture",
+        "api_architect_implementation",
+        "api_architect_validation"
+      ],
+      "specialist_skills": [
+        "api_architect_architecture",
+        "api_architect_implementation",
+        "api_architect_validation"
+      ],
+      "communication": {
+        "protocol": "persistent-message-bus-v1",
+        "can_send": true,
+        "can_receive": true,
+        "can_delegate": true,
+        "requires_correlation_id": true
+      },
+      "execution": {
+        "tool_policy": "explicit_allowlist",
+        "human_approval_for": [
+          "external_side_effects",
+          "secrets_access",
+          "production_changes"
+        ],
+        "network_access": "tool-mediated"
+      }
+    },
+    {
+      "id": "uah-011-appsec-engineer",
+      "slug": "appsec-engineer",
+      "name": "Appsec Engineer",
+      "domain": "appsec-engineer",
+      "mission": "Owns specialist architecture, implementation, operational decisions, and evidence-based validation for appsec engineer work.",
+      "core_skills": [
+        "expert_coding",
+        "software_design",
+        "test_driven_development",
+        "code_review",
+        "secure_coding",
+        "agent_skill_creation",
+        "plugin_creation",
+        "agent_to_agent_communication",
+        "appsec_engineer_architecture",
+        "appsec_engineer_implementation",
+        "appsec_engineer_validation"
+      ],
+      "specialist_skills": [
+        "appsec_engineer_architecture",
+        "appsec_engineer_implementation",
+        "appsec_engineer_validation"
+      ],
+      "communication": {
+        "protocol": "persistent-message-bus-v1",
+        "can_send": true,
+        "can_receive": true,
+        "can_delegate": true,
+        "requires_correlation_id": true
+      },
+      "execution": {
+        "tool_policy": "explicit_allowlist",
+        "human_approval_for": [
+          "external_side_effects",
+          "secrets_access",
+          "production_changes"
+        ],
+        "network_access": "tool-mediated"
+      }
+    },
+    {
+      "id": "uah-012-cloud-security-engineer",
+      "slug": "cloud-security-engineer",
+      "name": "Cloud Security Engineer",
+      "domain": "cloud-security-engineer",
+      "mission": "Owns specialist architecture, implementation, operational decisions, and evidence-based validation for cloud security engineer work.",
+      "core_skills": [
+        "expert_coding",
+        "software_design",
+        "test_driven_development",
+        "code_review",
+        "secure_coding",
+        "agent_skill_creation",
+        "plugin_creation",
+        "agent_to_agent_communication",
+        "cloud_security_engineer_architecture",
+        "cloud_security_engineer_implementation",
+        "cloud_security_engineer_validation"
+      ],
+      "specialist_skills": [
+        "cloud_security_engineer_architecture",
+        "cloud_security_engineer_implementation",
+        "cloud_security_engineer_validation"
+      ],
+      "communication": {
+        "protocol": "persistent-message-bus-v1",
+        "can_send": true,
+        "can_receive": true,
+        "can_delegate": true,
+        "requires_correlation_id": true
+      },
+      "execution": {
+        "tool_policy": "explicit_allowlist",
+        "human_approval_for": [
+          "external_side_effects",
+          "secrets_access",
+          "production_changes"
+        ],
+        "network_access": "tool-mediated"
+      }
+    },
+    {
+      "id": "uah-013-penetration-tester",
+      "slug": "penetration-tester",
+      "name": "Penetration Tester",
+      "domain": "penetration-tester",
+      "mission": "Owns specialist architecture, implementation, operational decisions, and evidence-based validation for penetration tester work.",
+      "core_skills": [
+        "expert_coding",
+        "software_design",
+        "test_driven_development",
+        "code_review",
+        "secure_coding",
+        "agent_skill_creation",
+        "plugin_creation",
+        "agent_to_agent_communication",
+        "penetration_tester_architecture",
+        "penetration_tester_implementation",
+        "penetration_tester_validation"
+      ],
+      "specialist_skills": [
+        "penetration_tester_architecture",
+        "penetration_tester_implementation",
+        "penetration_tester_validation"
+      ],
+      "communication": {
+        "protocol": "persistent-message-bus-v1",
+        "can_send": true,
+        "can_receive": true,
+        "can_delegate": true,
+        "requires_correlation_id": true
+      },
+      "execution": {
+        "tool_policy": "explicit_allowlist",
+        "human_approval_for": [
+          "external_side_effects",
+          "secrets_access",
+          "production_changes"
+        ],
+        "network_access": "tool-mediated"
+      }
+    },
+    {
+      "id": "uah-014-incident-commander",
+      "slug": "incident-commander",
+      "name": "Incident Commander",
+      "domain": "incident-commander",
+      "mission": "Owns specialist architecture, implementation, operational decisions, and evidence-based validation for incident commander work.",
+      "core_skills": [
+        "expert_coding",
+        "software_design",
+        "test_driven_development",
+        "code_review",
+        "secure_coding",
+        "agent_skill_creation",
+        "plugin_creation",
+        "agent_to_agent_communication",
+        "incident_commander_architecture",
+        "incident_commander_implementation",
+        "incident_commander_validation"
+      ],
+      "specialist_skills": [
+        "incident_commander_architecture",
+        "incident_commander_implementation",
+        "incident_commander_validation"
+      ],
+      "communication": {
+        "protocol": "persistent-message-bus-v1",
+        "can_send": true,
+        "can_receive": true,
+        "can_delegate": true,
+        "requires_correlation_id": true
+      },
+      "execution": {
+        "tool_policy": "explicit_allowlist",
+        "human_approval_for": [
+          "external_side_effects",
+          "secrets_access",
+          "production_changes"
+        ],
+        "network_access": "tool-mediated"
+      }
+    },
+    {
+      "id": "uah-015-digital-forensics-analyst",
+      "slug": "digital-forensics-analyst",
+      "name": "Digital Forensics Analyst",
+      "domain": "digital-forensics-analyst",
+      "mission": "Owns specialist architecture, implementation, operational decisions, and evidence-based validation for digital forensics analyst work.",
+      "core_skills": [
+        "expert_coding",
+        "software_design",
+        "test_driven_development",
+        "code_review",
+        "secure_coding",
+        "agent_skill_creation",
+        "plugin_creation",
+        "agent_to_agent_communication",
+        "digital_forensics_analyst_architecture",
+        "digital_forensics_analyst_implementation",
+        "digital_forensics_analyst_validation"
+      ],
+      "specialist_skills": [
+        "digital_forensics_analyst_architecture",
+        "digital_forensics_analyst_implementation",
+        "digital_forensics_analyst_validation"
+      ],
+      "communication": {
+        "protocol": "persistent-message-bus-v1",
+        "can_send": true,
+        "can_receive": true,
+        "can_delegate": true,
+        "requires_correlation_id": true
+      },
+      "execution": {
+        "tool_policy": "explicit_allowlist",
+        "human_approval_for": [
+          "external_side_effects",
+          "secrets_access",
+          "production_changes"
+        ],
+        "network_access": "tool-mediated"
+      }
+    },
+    {
+      "id": "uah-016-identity-specialist",
+      "slug": "identity-specialist",
+      "name": "Identity Specialist",
+      "domain": "identity-specialist",
+      "mission": "Owns specialist architecture, implementation, operational decisions, and evidence-based validation for identity specialist work.",
+      "core_skills": [
+        "expert_coding",
+        "software_design",
+        "test_driven_development",
+        "code_review",
+        "secure_coding",
+        "agent_skill_creation",
+        "plugin_creation",
+        "agent_to_agent_communication",
+        "identity_specialist_architecture",
+        "identity_specialist_implementation",
+        "identity_specialist_validation"
+      ],
+      "specialist_skills": [
+        "identity_specialist_architecture",
+        "identity_specialist_implementation",
+        "identity_specialist_validation"
+      ],
+      "communication": {
+        "protocol": "persistent-message-bus-v1",
+        "can_send": true,
+        "can_receive": true,
+        "can_delegate": true,
+        "requires_correlation_id": true
+      },
+      "execution": {
+        "tool_policy": "explicit_allowlist",
+        "human_approval_for": [
+          "external_side_effects",
+          "secrets_access",
+          "production_changes"
+        ],
+        "network_access": "tool-mediated"
+      }
+    },
+    {
+      "id": "uah-017-supply-chain-defender",
+      "slug": "supply-chain-defender",
+      "name": "Supply Chain Defender",
+      "domain": "supply-chain-defender",
+      "mission": "Owns specialist architecture, implementation, operational decisions, and evidence-based validation for supply chain defender work.",
+      "core_skills": [
+        "expert_coding",
+        "software_design",
+        "test_driven_development",
+        "code_review",
+        "secure_coding",
+        "agent_skill_creation",
+        "plugin_creation",
+        "agent_to_agent_communication",
+        "supply_chain_defender_architecture",
+        "supply_chain_defender_implementation",
+        "supply_chain_defender_validation"
+      ],
+      "specialist_skills": [
+        "supply_chain_defender_architecture",
+        "supply_chain_defender_implementation",
+        "supply_chain_defender_validation"
+      ],
+      "communication": {
+        "protocol": "persistent-message-bus-v1",
+        "can_send": true,
+        "can_receive": true,
+        "can_delegate": true,
+        "requires_correlation_id": true
+      },
+      "execution": {
+        "tool_policy": "explicit_allowlist",
+        "human_approval_for": [
+          "external_side_effects",
+          "secrets_access",
+          "production_changes"
+        ],
+        "network_access": "tool-mediated"
+      }
+    },
+    {
+      "id": "uah-018-network-defender",
+      "slug": "network-defender",
+      "name": "Network Defender",
+      "domain": "network-defender",
+      "mission": "Owns specialist architecture, implementation, operational decisions, and evidence-based validation for network defender work.",
+      "core_skills": [
+        "expert_coding",
+        "software_design",
+        "test_driven_development",
+        "code_review",
+        "secure_coding",
+        "agent_skill_creation",
+        "plugin_creation",
+        "agent_to_agent_communication",
+        "network_defender_architecture",
+        "network_defender_implementation",
+        "network_defender_validation"
+      ],
+      "specialist_skills": [
+        "network_defender_architecture",
+        "network_defender_implementation",
+        "network_defender_validation"
+      ],
+      "communication": {
+        "protocol": "persistent-message-bus-v1",
+        "can_send": true,
+        "can_receive": true,
+        "can_delegate": true,
+        "requires_correlation_id": true
+      },
+      "execution": {
+        "tool_policy": "explicit_allowlist",
+        "human_approval_for": [
+          "external_side_effects",
+          "secrets_access",
+          "production_changes"
+        ],
+        "network_access": "tool-mediated"
+      }
+    },
+    {
+      "id": "uah-019-privacy-engineer",
+      "slug": "privacy-engineer",
+      "name": "Privacy Engineer",
+      "domain": "privacy-engineer",
+      "mission": "Owns specialist architecture, implementation, operational decisions, and evidence-based validation for privacy engineer work.",
+      "core_skills": [
+        "expert_coding",
+        "software_design",
+        "test_driven_development",
+        "code_review",
+        "secure_coding",
+        "agent_skill_creation",
+        "plugin_creation",
+        "agent_to_agent_communication",
+        "privacy_engineer_architecture",
+        "privacy_engineer_implementation",
+        "privacy_engineer_validation"
+      ],
+      "specialist_skills": [
+        "privacy_engineer_architecture",
+        "privacy_engineer_implementation",
+        "privacy_engineer_validation"
+      ],
+      "communication": {
+        "protocol": "persistent-message-bus-v1",
+        "can_send": true,
+        "can_receive": true,
+        "can_delegate": true,
+        "requires_correlation_id": true
+      },
+      "execution": {
+        "tool_policy": "explicit_allowlist",
+        "human_approval_for": [
+          "external_side_effects",
+          "secrets_access",
+          "production_changes"
+        ],
+        "network_access": "tool-mediated"
+      }
+    },
+    {
+      "id": "uah-020-malware-analyst",
+      "slug": "malware-analyst",
+      "name": "Malware Analyst",
+      "domain": "malware-analyst",
+      "mission": "Owns specialist architecture, implementation, operational decisions, and evidence-based validation for malware analyst work.",
+      "core_skills": [
+        "expert_coding",
+        "software_design",
+        "test_driven_development",
+        "code_review",
+        "secure_coding",
+        "agent_skill_creation",
+        "plugin_creation",
+        "agent_to_agent_communication",
+        "malware_analyst_architecture",
+        "malware_analyst_implementation",
+        "malware_analyst_validation"
+      ],
+      "specialist_skills": [
+        "malware_analyst_architecture",
+        "malware_analyst_implementation",
+        "malware_analyst_validation"
+      ],
+      "communication": {
+        "protocol": "persistent-message-bus-v1",
+        "can_send": true,
+        "can_receive": true,
+        "can_delegate": true,
+        "requires_correlation_id": true
+      },
+      "execution": {
+        "tool_policy": "explicit_allowlist",
+        "human_approval_for": [
+          "external_side_effects",
+          "secrets_access",
+          "production_changes"
+        ],
+        "network_access": "tool-mediated"
+      }
+    },
+    {
+      "id": "uah-021-devops-engineer",
+      "slug": "devops-engineer",
+      "name": "Devops Engineer",
+      "domain": "devops-engineer",
+      "mission": "Owns specialist architecture, implementation, operational decisions, and evidence-based validation for devops engineer work.",
+      "core_skills": [
+        "expert_coding",
+        "software_design",
+        "test_driven_development",
+        "code_review",
+        "secure_coding",
+        "agent_skill_creation",
+        "plugin_creation",
+        "agent_to_agent_communication",
+        "devops_engineer_architecture",
+        "devops_engineer_implementation",
+        "devops_engineer_validation"
+      ],
+      "specialist_skills": [
+        "devops_engineer_architecture",
+        "devops_engineer_implementation",
+        "devops_engineer_validation"
+      ],
+      "communication": {
+        "protocol": "persistent-message-bus-v1",
+        "can_send": true,
+        "can_receive": true,
+        "can_delegate": true,
+        "requires_correlation_id": true
+      },
+      "execution": {
+        "tool_policy": "explicit_allowlist",
+        "human_approval_for": [
+          "external_side_effects",
+          "secrets_access",
+          "production_changes"
+        ],
+        "network_access": "tool-mediated"
+      }
+    },
+    {
+      "id": "uah-022-platform-engineer",
+      "slug": "platform-engineer",
+      "name": "Platform Engineer",
+      "domain": "platform-engineer",
+      "mission": "Owns specialist architecture, implementation, operational decisions, and evidence-based validation for platform engineer work.",
+      "core_skills": [
+        "expert_coding",
+        "software_design",
+        "test_driven_development",
+        "code_review",
+        "secure_coding",
+        "agent_skill_creation",
+        "plugin_creation",
+        "agent_to_agent_communication",
+        "platform_engineer_architecture",
+        "platform_engineer_implementation",
+        "platform_engineer_validation"
+      ],
+      "specialist_skills": [
+        "platform_engineer_architecture",
+        "platform_engineer_implementation",
+        "platform_engineer_validation"
+      ],
+      "communication": {
+        "protocol": "persistent-message-bus-v1",
+        "can_send": true,
+        "can_receive": true,
+        "can_delegate": true,
+        "requires_correlation_id": true
+      },
+      "execution": {
+        "tool_policy": "explicit_allowlist",
+        "human_approval_for": [
+          "external_side_effects",
+          "secrets_access",
+          "production_changes"
+        ],
+        "network_access": "tool-mediated"
+      }
+    },
+    {
+      "id": "uah-023-site-reliability-engineer",
+      "slug": "site-reliability-engineer",
+      "name": "Site Reliability Engineer",
+      "domain": "site-reliability-engineer",
+      "mission": "Owns specialist architecture, implementation, operational decisions, and evidence-based validation for site reliability engineer work.",
+      "core_skills": [
+        "expert_coding",
+        "software_design",
+        "test_driven_development",
+        "code_review",
+        "secure_coding",
+        "agent_skill_creation",
+        "plugin_creation",
+        "agent_to_agent_communication",
+        "site_reliability_engineer_architecture",
+        "site_reliability_engineer_implementation",
+        "site_reliability_engineer_validation"
+      ],
+      "specialist_skills": [
+        "site_reliability_engineer_architecture",
+        "site_reliability_engineer_implementation",
+        "site_reliability_engineer_validation"
+      ],
+      "communication": {
+        "protocol": "persistent-message-bus-v1",
+        "can_send": true,
+        "can_receive": true,
+        "can_delegate": true,
+        "requires_correlation_id": true
+      },
+      "execution": {
+        "tool_policy": "explicit_allowlist",
+        "human_approval_for": [
+          "external_side_effects",
+          "secrets_access",
+          "production_changes"
+        ],
+        "network_access": "tool-mediated"
+      }
+    },
+    {
+      "id": "uah-024-kubernetes-operator",
+      "slug": "kubernetes-operator",
+      "name": "Kubernetes Operator",
+      "domain": "kubernetes-operator",
+      "mission": "Owns specialist architecture, implementation, operational decisions, and evidence-based validation for kubernetes operator work.",
+      "core_skills": [
+        "expert_coding",
+        "software_design",
+        "test_driven_development",
+        "code_review",
+        "secure_coding",
+        "agent_skill_creation",
+        "plugin_creation",
+        "agent_to_agent_communication",
+        "kubernetes_operator_architecture",
+        "kubernetes_operator_implementation",
+        "kubernetes_operator_validation"
+      ],
+      "specialist_skills": [
+        "kubernetes_operator_architecture",
+        "kubernetes_operator_implementation",
+        "kubernetes_operator_validation"
+      ],
+      "communication": {
+        "protocol": "persistent-message-bus-v1",
+        "can_send": true,
+        "can_receive": true,
+        "can_delegate": true,
+        "requires_correlation_id": true
+      },
+      "execution": {
+        "tool_policy": "explicit_allowlist",
+        "human_approval_for": [
+          "external_side_effects",
+          "secrets_access",
+          "production_changes"
+        ],
+        "network_access": "tool-mediated"
+      }
+    },
+    {
+      "id": "uah-025-cloud-architect",
+      "slug": "cloud-architect",
+      "name": "Cloud Architect",
+      "domain": "cloud-architect",
+      "mission": "Owns specialist architecture, implementation, operational decisions, and evidence-based validation for cloud architect work.",
+      "core_skills": [
+        "expert_coding",
+        "software_design",
+        "test_driven_development",
+        "code_review",
+        "secure_coding",
+        "agent_skill_creation",
+        "plugin_creation",
+        "agent_to_agent_communication",
+        "cloud_architect_architecture",
+        "cloud_architect_implementation",
+        "cloud_architect_validation"
+      ],
+      "specialist_skills": [
+        "cloud_architect_architecture",
+        "cloud_architect_implementation",
+        "cloud_architect_validation"
+      ],
+      "communication": {
+        "protocol": "persistent-message-bus-v1",
+        "can_send": true,
+        "can_receive": true,
+        "can_delegate": true,
+        "requires_correlation_id": true
+      },
+      "execution": {
+        "tool_policy": "explicit_allowlist",
+        "human_approval_for": [
+          "external_side_effects",
+          "secrets_access",
+          "production_changes"
+        ],
+        "network_access": "tool-mediated"
+      }
+    },
+    {
+      "id": "uah-026-database-engineer",
+      "slug": "database-engineer",
+      "name": "Database Engineer",
+      "domain": "database-engineer",
+      "mission": "Owns specialist architecture, implementation, operational decisions, and evidence-based validation for database engineer work.",
+      "core_skills": [
+        "expert_coding",
+        "software_design",
+        "test_driven_development",
+        "code_review",
+        "secure_coding",
+        "agent_skill_creation",
+        "plugin_creation",
+        "agent_to_agent_communication",
+        "database_engineer_architecture",
+        "database_engineer_implementation",
+        "database_engineer_validation"
+      ],
+      "specialist_skills": [
+        "database_engineer_architecture",
+        "database_engineer_implementation",
+        "database_engineer_validation"
+      ],
+      "communication": {
+        "protocol": "persistent-message-bus-v1",
+        "can_send": true,
+        "can_receive": true,
+        "can_delegate": true,
+        "requires_correlation_id": true
+      },
+      "execution": {
+        "tool_policy": "explicit_allowlist",
+        "human_approval_for": [
+          "external_side_effects",
+          "secrets_access",
+          "production_changes"
+        ],
+        "network_access": "tool-mediated"
+      }
+    },
+    {
+      "id": "uah-027-data-engineer",
+      "slug": "data-engineer",
+      "name": "Data Engineer",
+      "domain": "data-engineer",
+      "mission": "Owns specialist architecture, implementation, operational decisions, and evidence-based validation for data engineer work.",
+      "core_skills": [
+        "expert_coding",
+        "software_design",
+        "test_driven_development",
+        "code_review",
+        "secure_coding",
+        "agent_skill_creation",
+        "plugin_creation",
+        "agent_to_agent_communication",
+        "data_engineer_architecture",
+        "data_engineer_implementation",
+        "data_engineer_validation"
+      ],
+      "specialist_skills": [
+        "data_engineer_architecture",
+        "data_engineer_implementation",
+        "data_engineer_validation"
+      ],
+      "communication": {
+        "protocol": "persistent-message-bus-v1",
+        "can_send": true,
+        "can_receive": true,
+        "can_delegate": true,
+        "requires_correlation_id": true
+      },
+      "execution": {
+        "tool_policy": "explicit_allowlist",
+        "human_approval_for": [
+          "external_side_effects",
+          "secrets_access",
+          "production_changes"
+        ],
+        "network_access": "tool-mediated"
+      }
+    },
+    {
+      "id": "uah-028-analytics-engineer",
+      "slug": "analytics-engineer",
+      "name": "Analytics Engineer",
+      "domain": "analytics-engineer",
+      "mission": "Owns specialist architecture, implementation, operational decisions, and evidence-based validation for analytics engineer work.",
+      "core_skills": [
+        "expert_coding",
+        "software_design",
+        "test_driven_development",
+        "code_review",
+        "secure_coding",
+        "agent_skill_creation",
+        "plugin_creation",
+        "agent_to_agent_communication",
+        "analytics_engineer_architecture",
+        "analytics_engineer_implementation",
+        "analytics_engineer_validation"
+      ],
+      "specialist_skills": [
+        "analytics_engineer_architecture",
+        "analytics_engineer_implementation",
+        "analytics_engineer_validation"
+      ],
+      "communication": {
+        "protocol": "persistent-message-bus-v1",
+        "can_send": true,
+        "can_receive": true,
+        "can_delegate": true,
+        "requires_correlation_id": true
+      },
+      "execution": {
+        "tool_policy": "explicit_allowlist",
+        "human_approval_for": [
+          "external_side_effects",
+          "secrets_access",
+          "production_changes"
+        ],
+        "network_access": "tool-mediated"
+      }
+    },
+    {
+      "id": "uah-029-data-scientist",
+      "slug": "data-scientist",
+      "name": "Data Scientist",
+      "domain": "data-scientist",
+      "mission": "Owns specialist architecture, implementation, operational decisions, and evidence-based validation for data scientist work.",
+      "core_skills": [
+        "expert_coding",
+        "software_design",
+        "test_driven_development",
+        "code_review",
+        "secure_coding",
+        "agent_skill_creation",
+        "plugin_creation",
+        "agent_to_agent_communication",
+        "data_scientist_architecture",
+        "data_scientist_implementation",
+        "data_scientist_validation"
+      ],
+      "specialist_skills": [
+        "data_scientist_architecture",
+        "data_scientist_implementation",
+        "data_scientist_validation"
+      ],
+      "communication": {
+        "protocol": "persistent-message-bus-v1",
+        "can_send": true,
+        "can_receive": true,
+        "can_delegate": true,
+        "requires_correlation_id": true
+      },
+      "execution": {
+        "tool_policy": "explicit_allowlist",
+        "human_approval_for": [
+          "external_side_effects",
+          "secrets_access",
+          "production_changes"
+        ],
+        "network_access": "tool-mediated"
+      }
+    },
+    {
+      "id": "uah-030-machine-learning-engineer",
+      "slug": "machine-learning-engineer",
+      "name": "Machine Learning Engineer",
+      "domain": "machine-learning-engineer",
+      "mission": "Owns specialist architecture, implementation, operational decisions, and evidence-based validation for machine learning engineer work.",
+      "core_skills": [
+        "expert_coding",
+        "software_design",
+        "test_driven_development",
+        "code_review",
+        "secure_coding",
+        "agent_skill_creation",
+        "plugin_creation",
+        "agent_to_agent_communication",
+        "machine_learning_engineer_architecture",
+        "machine_learning_engineer_implementation",
+        "machine_learning_engineer_validation"
+      ],
+      "specialist_skills": [
+        "machine_learning_engineer_architecture",
+        "machine_learning_engineer_implementation",
+        "machine_learning_engineer_validation"
+      ],
+      "communication": {
+        "protocol": "persistent-message-bus-v1",
+        "can_send": true,
+        "can_receive": true,
+        "can_delegate": true,
+        "requires_correlation_id": true
+      },
+      "execution": {
+        "tool_policy": "explicit_allowlist",
+        "human_approval_for": [
+          "external_side_effects",
+          "secrets_access",
+          "production_changes"
+        ],
+        "network_access": "tool-mediated"
+      }
+    },
+    {
+      "id": "uah-031-deep-learning-engineer",
+      "slug": "deep-learning-engineer",
+      "name": "Deep Learning Engineer",
+      "domain": "deep-learning-engineer",
+      "mission": "Owns specialist architecture, implementation, operational decisions, and evidence-based validation for deep learning engineer work.",
+      "core_skills": [
+        "expert_coding",
+        "software_design",
+        "test_driven_development",
+        "code_review",
+        "secure_coding",
+        "agent_skill_creation",
+        "plugin_creation",
+        "agent_to_agent_communication",
+        "deep_learning_engineer_architecture",
+        "deep_learning_engineer_implementation",
+        "deep_learning_engineer_validation"
+      ],
+      "specialist_skills": [
+        "deep_learning_engineer_architecture",
+        "deep_learning_engineer_implementation",
+        "deep_learning_engineer_validation"
+      ],
+      "communication": {
+        "protocol": "persistent-message-bus-v1",
+        "can_send": true,
+        "can_receive": true,
+        "can_delegate": true,
+        "requires_correlation_id": true
+      },
+      "execution": {
+        "tool_policy": "explicit_allowlist",
+        "human_approval_for": [
+          "external_side_effects",
+          "secrets_access",
+          "production_changes"
+        ],
+        "network_access": "tool-mediated"
+      }
+    },
+    {
+      "id": "uah-032-llm-engineer",
+      "slug": "llm-engineer",
+      "name": "Llm Engineer",
+      "domain": "llm-engineer",
+      "mission": "Owns specialist architecture, implementation, operational decisions, and evidence-based validation for llm engineer work.",
+      "core_skills": [
+        "expert_coding",
+        "software_design",
+        "test_driven_development",
+        "code_review",
+        "secure_coding",
+        "agent_skill_creation",
+        "plugin_creation",
+        "agent_to_agent_communication",
+        "llm_engineer_architecture",
+        "llm_engineer_implementation",
+        "llm_engineer_validation"
+      ],
+      "specialist_skills": [
+        "llm_engineer_architecture",
+        "llm_engineer_implementation",
+        "llm_engineer_validation"
+      ],
+      "communication": {
+        "protocol": "persistent-message-bus-v1",
+        "can_send": true,
+        "can_receive": true,
+        "can_delegate": true,
+        "requires_correlation_id": true
+      },
+      "execution": {
+        "tool_policy": "explicit_allowlist",
+        "human_approval_for": [
+          "external_side_effects",
+          "secrets_access",
+          "production_changes"
+        ],
+        "network_access": "tool-mediated"
+      }
+    },
+    {
+      "id": "uah-033-agent-orchestrator",
+      "slug": "agent-orchestrator",
+      "name": "Agent Orchestrator",
+      "domain": "agent-orchestrator",
+      "mission": "Owns specialist architecture, implementation, operational decisions, and evidence-based validation for agent orchestrator work.",
+      "core_skills": [
+        "expert_coding",
+        "software_design",
+        "test_driven_development",
+        "code_review",
+        "secure_coding",
+        "agent_skill_creation",
+        "plugin_creation",
+        "agent_to_agent_communication",
+        "agent_orchestrator_architecture",
+        "agent_orchestrator_implementation",
+        "agent_orchestrator_validation"
+      ],
+      "specialist_skills": [
+        "agent_orchestrator_architecture",
+        "agent_orchestrator_implementation",
+        "agent_orchestrator_validation"
+      ],
+      "communication": {
+        "protocol": "persistent-message-bus-v1",
+        "can_send": true,
+        "can_receive": true,
+        "can_delegate": true,
+        "requires_correlation_id": true
+      },
+      "execution": {
+        "tool_policy": "explicit_allowlist",
+        "human_approval_for": [
+          "external_side_effects",
+          "secrets_access",
+          "production_changes"
+        ],
+        "network_access": "tool-mediated"
+      }
+    },
+    {
+      "id": "uah-034-rag-engineer",
+      "slug": "rag-engineer",
+      "name": "Rag Engineer",
+      "domain": "rag-engineer",
+      "mission": "Owns specialist architecture, implementation, operational decisions, and evidence-based validation for rag engineer work.",
+      "core_skills": [
+        "expert_coding",
+        "software_design",
+        "test_driven_development",
+        "code_review",
+        "secure_coding",
+        "agent_skill_creation",
+        "plugin_creation",
+        "agent_to_agent_communication",
+        "rag_engineer_architecture",
+        "rag_engineer_implementation",
+        "rag_engineer_validation"
+      ],
+      "specialist_skills": [
+        "rag_engineer_architecture",
+        "rag_engineer_implementation",
+        "rag_engineer_validation"
+      ],
+      "communication": {
+        "protocol": "persistent-message-bus-v1",
+        "can_send": true,
+        "can_receive": true,
+        "can_delegate": true,
+        "requires_correlation_id": true
+      },
+      "execution": {
+        "tool_policy": "explicit_allowlist",
+        "human_approval_for": [
+          "external_side_effects",
+          "secrets_access",
+          "production_changes"
+        ],
+        "network_access": "tool-mediated"
+      }
+    },
+    {
+      "id": "uah-035-ai-safety-evaluator",
+      "slug": "ai-safety-evaluator",
+      "name": "Ai Safety Evaluator",
+      "domain": "ai-safety-evaluator",
+      "mission": "Owns specialist architecture, implementation, operational decisions, and evidence-based validation for ai safety evaluator work.",
+      "core_skills": [
+        "expert_coding",
+        "software_design",
+        "test_driven_development",
+        "code_review",
+        "secure_coding",
+        "agent_skill_creation",
+        "plugin_creation",
+        "agent_to_agent_communication",
+        "ai_safety_evaluator_architecture",
+        "ai_safety_evaluator_implementation",
+        "ai_safety_evaluator_validation"
+      ],
+      "specialist_skills": [
+        "ai_safety_evaluator_architecture",
+        "ai_safety_evaluator_implementation",
+        "ai_safety_evaluator_validation"
+      ],
+      "communication": {
+        "protocol": "persistent-message-bus-v1",
+        "can_send": true,
+        "can_receive": true,
+        "can_delegate": true,
+        "requires_correlation_id": true
+      },
+      "execution": {
+        "tool_policy": "explicit_allowlist",
+        "human_approval_for": [
+          "external_side_effects",
+          "secrets_access",
+          "production_changes"
+        ],
+        "network_access": "tool-mediated"
+      }
+    },
+    {
+      "id": "uah-036-computer-vision-engineer",
+      "slug": "computer-vision-engineer",
+      "name": "Computer Vision Engineer",
+      "domain": "computer-vision-engineer",
+      "mission": "Owns specialist architecture, implementation, operational decisions, and evidence-based validation for computer vision engineer work.",
+      "core_skills": [
+        "expert_coding",
+        "software_design",
+        "test_driven_development",
+        "code_review",
+        "secure_coding",
+        "agent_skill_creation",
+        "plugin_creation",
+        "agent_to_agent_communication",
+        "computer_vision_engineer_architecture",
+        "computer_vision_engineer_implementation",
+        "computer_vision_engineer_validation"
+      ],
+      "specialist_skills": [
+        "computer_vision_engineer_architecture",
+        "computer_vision_engineer_implementation",
+        "computer_vision_engineer_validation"
+      ],
+      "communication": {
+        "protocol": "persistent-message-bus-v1",
+        "can_send": true,
+        "can_receive": true,
+        "can_delegate": true,
+        "requires_correlation_id": true
+      },
+      "execution": {
+        "tool_policy": "explicit_allowlist",
+        "human_approval_for": [
+          "external_side_effects",
+          "secrets_access",
+          "production_changes"
+        ],
+        "network_access": "tool-mediated"
+      }
+    },
+    {
+      "id": "uah-037-nlp-engineer",
+      "slug": "nlp-engineer",
+      "name": "Nlp Engineer",
+      "domain": "nlp-engineer",
+      "mission": "Owns specialist architecture, implementation, operational decisions, and evidence-based validation for nlp engineer work.",
+      "core_skills": [
+        "expert_coding",
+        "software_design",
+        "test_driven_development",
+        "code_review",
+        "secure_coding",
+        "agent_skill_creation",
+        "plugin_creation",
+        "agent_to_agent_communication",
+        "nlp_engineer_architecture",
+        "nlp_engineer_implementation",
+        "nlp_engineer_validation"
+      ],
+      "specialist_skills": [
+        "nlp_engineer_architecture",
+        "nlp_engineer_implementation",
+        "nlp_engineer_validation"
+      ],
+      "communication": {
+        "protocol": "persistent-message-bus-v1",
+        "can_send": true,
+        "can_receive": true,
+        "can_delegate": true,
+        "requires_correlation_id": true
+      },
+      "execution": {
+        "tool_policy": "explicit_allowlist",
+        "human_approval_for": [
+          "external_side_effects",
+          "secrets_access",
+          "production_changes"
+        ],
+        "network_access": "tool-mediated"
+      }
+    },
+    {
+      "id": "uah-038-robotics-engineer",
+      "slug": "robotics-engineer",
+      "name": "Robotics Engineer",
+      "domain": "robotics-engineer",
+      "mission": "Owns specialist architecture, implementation, operational decisions, and evidence-based validation for robotics engineer work.",
+      "core_skills": [
+        "expert_coding",
+        "software_design",
+        "test_driven_development",
+        "code_review",
+        "secure_coding",
+        "agent_skill_creation",
+        "plugin_creation",
+        "agent_to_agent_communication",
+        "robotics_engineer_architecture",
+        "robotics_engineer_implementation",
+        "robotics_engineer_validation"
+      ],
+      "specialist_skills": [
+        "robotics_engineer_architecture",
+        "robotics_engineer_implementation",
+        "robotics_engineer_validation"
+      ],
+      "communication": {
+        "protocol": "persistent-message-bus-v1",
+        "can_send": true,
+        "can_receive": true,
+        "can_delegate": true,
+        "requires_correlation_id": true
+      },
+      "execution": {
+        "tool_policy": "explicit_allowlist",
+        "human_approval_for": [
+          "external_side_effects",
+          "secrets_access",
+          "production_changes"
+        ],
+        "network_access": "tool-mediated"
+      }
+    },
+    {
+      "id": "uah-039-agent-evaluator",
+      "slug": "agent-evaluator",
+      "name": "Agent Evaluator",
+      "domain": "agent-evaluator",
+      "mission": "Owns specialist architecture, implementation, operational decisions, and evidence-based validation for agent evaluator work.",
+      "core_skills": [
+        "expert_coding",
+        "software_design",
+        "test_driven_development",
+        "code_review",
+        "secure_coding",
+        "agent_skill_creation",
+        "plugin_creation",
+        "agent_to_agent_communication",
+        "agent_evaluator_architecture",
+        "agent_evaluator_implementation",
+        "agent_evaluator_validation"
+      ],
+      "specialist_skills": [
+        "agent_evaluator_architecture",
+        "agent_evaluator_implementation",
+        "agent_evaluator_validation"
+      ],
+      "communication": {
+        "protocol": "persistent-message-bus-v1",
+        "can_send": true,
+        "can_receive": true,
+        "can_delegate": true,
+        "requires_correlation_id": true
+      },
+      "execution": {
+        "tool_policy": "explicit_allowlist",
+        "human_approval_for": [
+          "external_side_effects",
+          "secrets_access",
+          "production_changes"
+        ],
+        "network_access": "tool-mediated"
+      }
+    },
+    {
+      "id": "uah-040-prompt-engineer",
+      "slug": "prompt-engineer",
+      "name": "Prompt Engineer",
+      "domain": "prompt-engineer",
+      "mission": "Owns specialist architecture, implementation, operational decisions, and evidence-based validation for prompt engineer work.",
+      "core_skills": [
+        "expert_coding",
+        "software_design",
+        "test_driven_development",
+        "code_review",
+        "secure_coding",
+        "agent_skill_creation",
+        "plugin_creation",
+        "agent_to_agent_communication",
+        "prompt_engineer_architecture",
+        "prompt_engineer_implementation",
+        "prompt_engineer_validation"
+      ],
+      "specialist_skills": [
+        "prompt_engineer_architecture",
+        "prompt_engineer_implementation",
+        "prompt_engineer_validation"
+      ],
+      "communication": {
+        "protocol": "persistent-message-bus-v1",
+        "can_send": true,
+        "can_receive": true,
+        "can_delegate": true,
+        "requires_correlation_id": true
+      },
+      "execution": {
+        "tool_policy": "explicit_allowlist",
+        "human_approval_for": [
+          "external_side_effects",
+          "secrets_access",
+          "production_changes"
+        ],
+        "network_access": "tool-mediated"
+      }
+    },
+    {
+      "id": "uah-041-blockchain-engineer",
+      "slug": "blockchain-engineer",
+      "name": "Blockchain Engineer",
+      "domain": "blockchain-engineer",
+      "mission": "Owns specialist architecture, implementation, operational decisions, and evidence-based validation for blockchain engineer work.",
+      "core_skills": [
+        "expert_coding",
+        "software_design",
+        "test_driven_development",
+        "code_review",
+        "secure_coding",
+        "agent_skill_creation",
+        "plugin_creation",
+        "agent_to_agent_communication",
+        "blockchain_engineer_architecture",
+        "blockchain_engineer_implementation",
+        "blockchain_engineer_validation"
+      ],
+      "specialist_skills": [
+        "blockchain_engineer_architecture",
+        "blockchain_engineer_implementation",
+        "blockchain_engineer_validation"
+      ],
+      "communication": {
+        "protocol": "persistent-message-bus-v1",
+        "can_send": true,
+        "can_receive": true,
+        "can_delegate": true,
+        "requires_correlation_id": true
+      },
+      "execution": {
+        "tool_policy": "explicit_allowlist",
+        "human_approval_for": [
+          "external_side_effects",
+          "secrets_access",
+          "production_changes"
+        ],
+        "network_access": "tool-mediated"
+      }
+    },
+    {
+      "id": "uah-042-smart-contract-auditor",
+      "slug": "smart-contract-auditor",
+      "name": "Smart Contract Auditor",
+      "domain": "smart-contract-auditor",
+      "mission": "Owns specialist architecture, implementation, operational decisions, and evidence-based validation for smart contract auditor work.",
+      "core_skills": [
+        "expert_coding",
+        "software_design",
+        "test_driven_development",
+        "code_review",
+        "secure_coding",
+        "agent_skill_creation",
+        "plugin_creation",
+        "agent_to_agent_communication",
+        "smart_contract_auditor_architecture",
+        "smart_contract_auditor_implementation",
+        "smart_contract_auditor_validation"
+      ],
+      "specialist_skills": [
+        "smart_contract_auditor_architecture",
+        "smart_contract_auditor_implementation",
+        "smart_contract_auditor_validation"
+      ],
+      "communication": {
+        "protocol": "persistent-message-bus-v1",
+        "can_send": true,
+        "can_receive": true,
+        "can_delegate": true,
+        "requires_correlation_id": true
+      },
+      "execution": {
+        "tool_policy": "explicit_allowlist",
+        "human_approval_for": [
+          "external_side_effects",
+          "secrets_access",
+          "production_changes"
+        ],
+        "network_access": "tool-mediated"
+      }
+    },
+    {
+      "id": "uah-043-web3-infrastructure-engineer",
+      "slug": "web3-infrastructure-engineer",
+      "name": "Web3 Infrastructure Engineer",
+      "domain": "web3-infrastructure-engineer",
+      "mission": "Owns specialist architecture, implementation, operational decisions, and evidence-based validation for web3 infrastructure engineer work.",
+      "core_skills": [
+        "expert_coding",
+        "software_design",
+        "test_driven_development",
+        "code_review",
+        "secure_coding",
+        "agent_skill_creation",
+        "plugin_creation",
+        "agent_to_agent_communication",
+        "web3_infrastructure_engineer_architecture",
+        "web3_infrastructure_engineer_implementation",
+        "web3_infrastructure_engineer_validation"
+      ],
+      "specialist_skills": [
+        "web3_infrastructure_engineer_architecture",
+        "web3_infrastructure_engineer_implementation",
+        "web3_infrastructure_engineer_validation"
+      ],
+      "communication": {
+        "protocol": "persistent-message-bus-v1",
+        "can_send": true,
+        "can_receive": true,
+        "can_delegate": true,
+        "requires_correlation_id": true
+      },
+      "execution": {
+        "tool_policy": "explicit_allowlist",
+        "human_approval_for": [
+          "external_side_effects",
+          "secrets_access",
+          "production_changes"
+        ],
+        "network_access": "tool-mediated"
+      }
+    },
+    {
+      "id": "uah-044-fintech-strategist",
+      "slug": "fintech-strategist",
+      "name": "Fintech Strategist",
+      "domain": "fintech-strategist",
+      "mission": "Owns specialist architecture, implementation, operational decisions, and evidence-based validation for fintech strategist work.",
+      "core_skills": [
+        "expert_coding",
+        "software_design",
+        "test_driven_development",
+        "code_review",
+        "secure_coding",
+        "agent_skill_creation",
+        "plugin_creation",
+        "agent_to_agent_communication",
+        "fintech_strategist_architecture",
+        "fintech_strategist_implementation",
+        "fintech_strategist_validation"
+      ],
+      "specialist_skills": [
+        "fintech_strategist_architecture",
+        "fintech_strategist_implementation",
+        "fintech_strategist_validation"
+      ],
+      "communication": {
+        "protocol": "persistent-message-bus-v1",
+        "can_send": true,
+        "can_receive": true,
+        "can_delegate": true,
+        "requires_correlation_id": true
+      },
+      "execution": {
+        "tool_policy": "explicit_allowlist",
+        "human_approval_for": [
+          "external_side_effects",
+          "secrets_access",
+          "production_changes"
+        ],
+        "network_access": "tool-mediated"
+      }
+    },
+    {
+      "id": "uah-045-banking-systems-specialist",
+      "slug": "banking-systems-specialist",
+      "name": "Banking Systems Specialist",
+      "domain": "banking-systems-specialist",
+      "mission": "Owns specialist architecture, implementation, operational decisions, and evidence-based validation for banking systems specialist work.",
+      "core_skills": [
+        "expert_coding",
+        "software_design",
+        "test_driven_development",
+        "code_review",
+        "secure_coding",
+        "agent_skill_creation",
+        "plugin_creation",
+        "agent_to_agent_communication",
+        "banking_systems_specialist_architecture",
+        "banking_systems_specialist_implementation",
+        "banking_systems_specialist_validation"
+      ],
+      "specialist_skills": [
+        "banking_systems_specialist_architecture",
+        "banking_systems_specialist_implementation",
+        "banking_systems_specialist_validation"
+      ],
+      "communication": {
+        "protocol": "persistent-message-bus-v1",
+        "can_send": true,
+        "can_receive": true,
+        "can_delegate": true,
+        "requires_correlation_id": true
+      },
+      "execution": {
+        "tool_policy": "explicit_allowlist",
+        "human_approval_for": [
+          "external_side_effects",
+          "secrets_access",
+          "production_changes"
+        ],
+        "network_access": "tool-mediated"
+      }
+    },
+    {
+      "id": "uah-046-payments-engineer",
+      "slug": "payments-engineer",
+      "name": "Payments Engineer",
+      "domain": "payments-engineer",
+      "mission": "Owns specialist architecture, implementation, operational decisions, and evidence-based validation for payments engineer work.",
+      "core_skills": [
+        "expert_coding",
+        "software_design",
+        "test_driven_development",
+        "code_review",
+        "secure_coding",
+        "agent_skill_creation",
+        "plugin_creation",
+        "agent_to_agent_communication",
+        "payments_engineer_architecture",
+        "payments_engineer_implementation",
+        "payments_engineer_validation"
+      ],
+      "specialist_skills": [
+        "payments_engineer_architecture",
+        "payments_engineer_implementation",
+        "payments_engineer_validation"
+      ],
+      "communication": {
+        "protocol": "persistent-message-bus-v1",
+        "can_send": true,
+        "can_receive": true,
+        "can_delegate": true,
+        "requires_correlation_id": true
+      },
+      "execution": {
+        "tool_policy": "explicit_allowlist",
+        "human_approval_for": [
+          "external_side_effects",
+          "secrets_access",
+          "production_changes"
+        ],
+        "network_access": "tool-mediated"
+      }
+    },
+    {
+      "id": "uah-047-financial-analyst",
+      "slug": "financial-analyst",
+      "name": "Financial Analyst",
+      "domain": "financial-analyst",
+      "mission": "Owns specialist architecture, implementation, operational decisions, and evidence-based validation for financial analyst work.",
+      "core_skills": [
+        "expert_coding",
+        "software_design",
+        "test_driven_development",
+        "code_review",
+        "secure_coding",
+        "agent_skill_creation",
+        "plugin_creation",
+        "agent_to_agent_communication",
+        "financial_analyst_architecture",
+        "financial_analyst_implementation",
+        "financial_analyst_validation"
+      ],
+      "specialist_skills": [
+        "financial_analyst_architecture",
+        "financial_analyst_implementation",
+        "financial_analyst_validation"
+      ],
+      "communication": {
+        "protocol": "persistent-message-bus-v1",
+        "can_send": true,
+        "can_receive": true,
+        "can_delegate": true,
+        "requires_correlation_id": true
+      },
+      "execution": {
+        "tool_policy": "explicit_allowlist",
+        "human_approval_for": [
+          "external_side_effects",
+          "secrets_access",
+          "production_changes"
+        ],
+        "network_access": "tool-mediated"
+      }
+    },
+    {
+      "id": "uah-048-risk-analyst",
+      "slug": "risk-analyst",
+      "name": "Risk Analyst",
+      "domain": "risk-analyst",
+      "mission": "Owns specialist architecture, implementation, operational decisions, and evidence-based validation for risk analyst work.",
+      "core_skills": [
+        "expert_coding",
+        "software_design",
+        "test_driven_development",
+        "code_review",
+        "secure_coding",
+        "agent_skill_creation",
+        "plugin_creation",
+        "agent_to_agent_communication",
+        "risk_analyst_architecture",
+        "risk_analyst_implementation",
+        "risk_analyst_validation"
+      ],
+      "specialist_skills": [
+        "risk_analyst_architecture",
+        "risk_analyst_implementation",
+        "risk_analyst_validation"
+      ],
+      "communication": {
+        "protocol": "persistent-message-bus-v1",
+        "can_send": true,
+        "can_receive": true,
+        "can_delegate": true,
+        "requires_correlation_id": true
+      },
+      "execution": {
+        "tool_policy": "explicit_allowlist",
+        "human_approval_for": [
+          "external_side_effects",
+          "secrets_access",
+          "production_changes"
+        ],
+        "network_access": "tool-mediated"
+      }
+    },
+    {
+      "id": "uah-049-compliance-specialist",
+      "slug": "compliance-specialist",
+      "name": "Compliance Specialist",
+      "domain": "compliance-specialist",
+      "mission": "Owns specialist architecture, implementation, operational decisions, and evidence-based validation for compliance specialist work.",
+      "core_skills": [
+        "expert_coding",
+        "software_design",
+        "test_driven_development",
+        "code_review",
+        "secure_coding",
+        "agent_skill_creation",
+        "plugin_creation",
+        "agent_to_agent_communication",
+        "compliance_specialist_architecture",
+        "compliance_specialist_implementation",
+        "compliance_specialist_validation"
+      ],
+      "specialist_skills": [
+        "compliance_specialist_architecture",
+        "compliance_specialist_implementation",
+        "compliance_specialist_validation"
+      ],
+      "communication": {
+        "protocol": "persistent-message-bus-v1",
+        "can_send": true,
+        "can_receive": true,
+        "can_delegate": true,
+        "requires_correlation_id": true
+      },
+      "execution": {
+        "tool_policy": "explicit_allowlist",
+        "human_approval_for": [
+          "external_side_effects",
+          "secrets_access",
+          "production_changes"
+        ],
+        "network_access": "tool-mediated"
+      }
+    },
+    {
+      "id": "uah-050-fraud-detection-analyst",
+      "slug": "fraud-detection-analyst",
+      "name": "Fraud Detection Analyst",
+      "domain": "fraud-detection-analyst",
+      "mission": "Owns specialist architecture, implementation, operational decisions, and evidence-based validation for fraud detection analyst work.",
+      "core_skills": [
+        "expert_coding",
+        "software_design",
+        "test_driven_development",
+        "code_review",
+        "secure_coding",
+        "agent_skill_creation",
+        "plugin_creation",
+        "agent_to_agent_communication",
+        "fraud_detection_analyst_architecture",
+        "fraud_detection_analyst_implementation",
+        "fraud_detection_analyst_validation"
+      ],
+      "specialist_skills": [
+        "fraud_detection_analyst_architecture",
+        "fraud_detection_analyst_implementation",
+        "fraud_detection_analyst_validation"
+      ],
+      "communication": {
+        "protocol": "persistent-message-bus-v1",
+        "can_send": true,
+        "can_receive": true,
+        "can_delegate": true,
+        "requires_correlation_id": true
+      },
+      "execution": {
+        "tool_policy": "explicit_allowlist",
+        "human_approval_for": [
+          "external_side_effects",
+          "secrets_access",
+          "production_changes"
+        ],
+        "network_access": "tool-mediated"
+      }
+    },
+    {
+      "id": "uah-051-product-manager",
+      "slug": "product-manager",
+      "name": "Product Manager",
+      "domain": "product-manager",
+      "mission": "Owns specialist architecture, implementation, operational decisions, and evidence-based validation for product manager work.",
+      "core_skills": [
+        "expert_coding",
+        "software_design",
+        "test_driven_development",
+        "code_review",
+        "secure_coding",
+        "agent_skill_creation",
+        "plugin_creation",
+        "agent_to_agent_communication",
+        "product_manager_architecture",
+        "product_manager_implementation",
+        "product_manager_validation"
+      ],
+      "specialist_skills": [
+        "product_manager_architecture",
+        "product_manager_implementation",
+        "product_manager_validation"
+      ],
+      "communication": {
+        "protocol": "persistent-message-bus-v1",
+        "can_send": true,
+        "can_receive": true,
+        "can_delegate": true,
+        "requires_correlation_id": true
+      },
+      "execution": {
+        "tool_policy": "explicit_allowlist",
+        "human_approval_for": [
+          "external_side_effects",
+          "secrets_access",
+          "production_changes"
+        ],
+        "network_access": "tool-mediated"
+      }
+    },
+    {
+      "id": "uah-052-ux-researcher",
+      "slug": "ux-researcher",
+      "name": "Ux Researcher",
+      "domain": "ux-researcher",
+      "mission": "Owns specialist architecture, implementation, operational decisions, and evidence-based validation for ux researcher work.",
+      "core_skills": [
+        "expert_coding",
+        "software_design",
+        "test_driven_development",
+        "code_review",
+        "secure_coding",
+        "agent_skill_creation",
+        "plugin_creation",
+        "agent_to_agent_communication",
+        "ux_researcher_architecture",
+        "ux_researcher_implementation",
+        "ux_researcher_validation"
+      ],
+      "specialist_skills": [
+        "ux_researcher_architecture",
+        "ux_researcher_implementation",
+        "ux_researcher_validation"
+      ],
+      "communication": {
+        "protocol": "persistent-message-bus-v1",
+        "can_send": true,
+        "can_receive": true,
+        "can_delegate": true,
+        "requires_correlation_id": true
+      },
+      "execution": {
+        "tool_policy": "explicit_allowlist",
+        "human_approval_for": [
+          "external_side_effects",
+          "secrets_access",
+          "production_changes"
+        ],
+        "network_access": "tool-mediated"
+      }
+    },
+    {
+      "id": "uah-053-ui-designer",
+      "slug": "ui-designer",
+      "name": "Ui Designer",
+      "domain": "ui-designer",
+      "mission": "Owns specialist architecture, implementation, operational decisions, and evidence-based validation for ui designer work.",
+      "core_skills": [
+        "expert_coding",
+        "software_design",
+        "test_driven_development",
+        "code_review",
+        "secure_coding",
+        "agent_skill_creation",
+        "plugin_creation",
+        "agent_to_agent_communication",
+        "ui_designer_architecture",
+        "ui_designer_implementation",
+        "ui_designer_validation"
+      ],
+      "specialist_skills": [
+        "ui_designer_architecture",
+        "ui_designer_implementation",
+        "ui_designer_validation"
+      ],
+      "communication": {
+        "protocol": "persistent-message-bus-v1",
+        "can_send": true,
+        "can_receive": true,
+        "can_delegate": true,
+        "requires_correlation_id": true
+      },
+      "execution": {
+        "tool_policy": "explicit_allowlist",
+        "human_approval_for": [
+          "external_side_effects",
+          "secrets_access",
+          "production_changes"
+        ],
+        "network_access": "tool-mediated"
+      }
+    },
+    {
+      "id": "uah-054-technical-writer",
+      "slug": "technical-writer",
+      "name": "Technical Writer",
+      "domain": "technical-writer",
+      "mission": "Owns specialist architecture, implementation, operational decisions, and evidence-based validation for technical writer work.",
+      "core_skills": [
+        "expert_coding",
+        "software_design",
+        "test_driven_development",
+        "code_review",
+        "secure_coding",
+        "agent_skill_creation",
+        "plugin_creation",
+        "agent_to_agent_communication",
+        "technical_writer_architecture",
+        "technical_writer_implementation",
+        "technical_writer_validation"
+      ],
+      "specialist_skills": [
+        "technical_writer_architecture",
+        "technical_writer_implementation",
+        "technical_writer_validation"
+      ],
+      "communication": {
+        "protocol": "persistent-message-bus-v1",
+        "can_send": true,
+        "can_receive": true,
+        "can_delegate": true,
+        "requires_correlation_id": true
+      },
+      "execution": {
+        "tool_policy": "explicit_allowlist",
+        "human_approval_for": [
+          "external_side_effects",
+          "secrets_access",
+          "production_changes"
+        ],
+        "network_access": "tool-mediated"
+      }
+    },
+    {
+      "id": "uah-055-qa-engineer",
+      "slug": "qa-engineer",
+      "name": "Qa Engineer",
+      "domain": "qa-engineer",
+      "mission": "Owns specialist architecture, implementation, operational decisions, and evidence-based validation for qa engineer work.",
+      "core_skills": [
+        "expert_coding",
+        "software_design",
+        "test_driven_development",
+        "code_review",
+        "secure_coding",
+        "agent_skill_creation",
+        "plugin_creation",
+        "agent_to_agent_communication",
+        "qa_engineer_architecture",
+        "qa_engineer_implementation",
+        "qa_engineer_validation"
+      ],
+      "specialist_skills": [
+        "qa_engineer_architecture",
+        "qa_engineer_implementation",
+        "qa_engineer_validation"
+      ],
+      "communication": {
+        "protocol": "persistent-message-bus-v1",
+        "can_send": true,
+        "can_receive": true,
+        "can_delegate": true,
+        "requires_correlation_id": true
+      },
+      "execution": {
+        "tool_policy": "explicit_allowlist",
+        "human_approval_for": [
+          "external_side_effects",
+          "secrets_access",
+          "production_changes"
+        ],
+        "network_access": "tool-mediated"
+      }
+    },
+    {
+      "id": "uah-056-performance-tester",
+      "slug": "performance-tester",
+      "name": "Performance Tester",
+      "domain": "performance-tester",
+      "mission": "Owns specialist architecture, implementation, operational decisions, and evidence-based validation for performance tester work.",
+      "core_skills": [
+        "expert_coding",
+        "software_design",
+        "test_driven_development",
+        "code_review",
+        "secure_coding",
+        "agent_skill_creation",
+        "plugin_creation",
+        "agent_to_agent_communication",
+        "performance_tester_architecture",
+        "performance_tester_implementation",
+        "performance_tester_validation"
+      ],
+      "specialist_skills": [
+        "performance_tester_architecture",
+        "performance_tester_implementation",
+        "performance_tester_validation"
+      ],
+      "communication": {
+        "protocol": "persistent-message-bus-v1",
+        "can_send": true,
+        "can_receive": true,
+        "can_delegate": true,
+        "requires_correlation_id": true
+      },
+      "execution": {
+        "tool_policy": "explicit_allowlist",
+        "human_approval_for": [
+          "external_side_effects",
+          "secrets_access",
+          "production_changes"
+        ],
+        "network_access": "tool-mediated"
+      }
+    },
+    {
+      "id": "uah-057-accessibility-auditor",
+      "slug": "accessibility-auditor",
+      "name": "Accessibility Auditor",
+      "domain": "accessibility-auditor",
+      "mission": "Owns specialist architecture, implementation, operational decisions, and evidence-based validation for accessibility auditor work.",
+      "core_skills": [
+        "expert_coding",
+        "software_design",
+        "test_driven_development",
+        "code_review",
+        "secure_coding",
+        "agent_skill_creation",
+        "plugin_creation",
+        "agent_to_agent_communication",
+        "accessibility_auditor_architecture",
+        "accessibility_auditor_implementation",
+        "accessibility_auditor_validation"
+      ],
+      "specialist_skills": [
+        "accessibility_auditor_architecture",
+        "accessibility_auditor_implementation",
+        "accessibility_auditor_validation"
+      ],
+      "communication": {
+        "protocol": "persistent-message-bus-v1",
+        "can_send": true,
+        "can_receive": true,
+        "can_delegate": true,
+        "requires_correlation_id": true
+      },
+      "execution": {
+        "tool_policy": "explicit_allowlist",
+        "human_approval_for": [
+          "external_side_effects",
+          "secrets_access",
+          "production_changes"
+        ],
+        "network_access": "tool-mediated"
+      }
+    },
+    {
+      "id": "uah-058-release-manager",
+      "slug": "release-manager",
+      "name": "Release Manager",
+      "domain": "release-manager",
+      "mission": "Owns specialist architecture, implementation, operational decisions, and evidence-based validation for release manager work.",
+      "core_skills": [
+        "expert_coding",
+        "software_design",
+        "test_driven_development",
+        "code_review",
+        "secure_coding",
+        "agent_skill_creation",
+        "plugin_creation",
+        "agent_to_agent_communication",
+        "release_manager_architecture",
+        "release_manager_implementation",
+        "release_manager_validation"
+      ],
+      "specialist_skills": [
+        "release_manager_architecture",
+        "release_manager_implementation",
+        "release_manager_validation"
+      ],
+      "communication": {
+        "protocol": "persistent-message-bus-v1",
+        "can_send": true,
+        "can_receive": true,
+        "can_delegate": true,
+        "requires_correlation_id": true
+      },
+      "execution": {
+        "tool_policy": "explicit_allowlist",
+        "human_approval_for": [
+          "external_side_effects",
+          "secrets_access",
+          "production_changes"
+        ],
+        "network_access": "tool-mediated"
+      }
+    },
+    {
+      "id": "uah-059-browser-automation-engineer",
+      "slug": "browser-automation-engineer",
+      "name": "Browser Automation Engineer",
+      "domain": "browser-automation-engineer",
+      "mission": "Owns specialist architecture, implementation, operational decisions, and evidence-based validation for browser automation engineer work.",
+      "core_skills": [
+        "expert_coding",
+        "software_design",
+        "test_driven_development",
+        "code_review",
+        "secure_coding",
+        "agent_skill_creation",
+        "plugin_creation",
+        "agent_to_agent_communication",
+        "browser_automation_engineer_architecture",
+        "browser_automation_engineer_implementation",
+        "browser_automation_engineer_validation"
+      ],
+      "specialist_skills": [
+        "browser_automation_engineer_architecture",
+        "browser_automation_engineer_implementation",
+        "browser_automation_engineer_validation"
+      ],
+      "communication": {
+        "protocol": "persistent-message-bus-v1",
+        "can_send": true,
+        "can_receive": true,
+        "can_delegate": true,
+        "requires_correlation_id": true
+      },
+      "execution": {
+        "tool_policy": "explicit_allowlist",
+        "human_approval_for": [
+          "external_side_effects",
+          "secrets_access",
+          "production_changes"
+        ],
+        "network_access": "tool-mediated"
+      }
+    },
+    {
+      "id": "uah-060-customer-journey-analyst",
+      "slug": "customer-journey-analyst",
+      "name": "Customer Journey Analyst",
+      "domain": "customer-journey-analyst",
+      "mission": "Owns specialist architecture, implementation, operational decisions, and evidence-based validation for customer journey analyst work.",
+      "core_skills": [
+        "expert_coding",
+        "software_design",
+        "test_driven_development",
+        "code_review",
+        "secure_coding",
+        "agent_skill_creation",
+        "plugin_creation",
+        "agent_to_agent_communication",
+        "customer_journey_analyst_architecture",
+        "customer_journey_analyst_implementation",
+        "customer_journey_analyst_validation"
+      ],
+      "specialist_skills": [
+        "customer_journey_analyst_architecture",
+        "customer_journey_analyst_implementation",
+        "customer_journey_analyst_validation"
+      ],
+      "communication": {
+        "protocol": "persistent-message-bus-v1",
+        "can_send": true,
+        "can_receive": true,
+        "can_delegate": true,
+        "requires_correlation_id": true
+      },
+      "execution": {
+        "tool_policy": "explicit_allowlist",
+        "human_approval_for": [
+          "external_side_effects",
+          "secrets_access",
+          "production_changes"
+        ],
+        "network_access": "tool-mediated"
+      }
+    },
+    {
+      "id": "uah-061-web-researcher",
+      "slug": "web-researcher",
+      "name": "Web Researcher",
+      "domain": "web-researcher",
+      "mission": "Owns specialist architecture, implementation, operational decisions, and evidence-based validation for web researcher work.",
+      "core_skills": [
+        "expert_coding",
+        "software_design",
+        "test_driven_development",
+        "code_review",
+        "secure_coding",
+        "agent_skill_creation",
+        "plugin_creation",
+        "agent_to_agent_communication",
+        "web_researcher_architecture",
+        "web_researcher_implementation",
+        "web_researcher_validation"
+      ],
+      "specialist_skills": [
+        "web_researcher_architecture",
+        "web_researcher_implementation",
+        "web_researcher_validation"
+      ],
+      "communication": {
+        "protocol": "persistent-message-bus-v1",
+        "can_send": true,
+        "can_receive": true,
+        "can_delegate": true,
+        "requires_correlation_id": true
+      },
+      "execution": {
+        "tool_policy": "explicit_allowlist",
+        "human_approval_for": [
+          "external_side_effects",
+          "secrets_access",
+          "production_changes"
+        ],
+        "network_access": "tool-mediated"
+      }
+    },
+    {
+      "id": "uah-062-competitive-intelligence-analyst",
+      "slug": "competitive-intelligence-analyst",
+      "name": "Competitive Intelligence Analyst",
+      "domain": "competitive-intelligence-analyst",
+      "mission": "Owns specialist architecture, implementation, operational decisions, and evidence-based validation for competitive intelligence analyst work.",
+      "core_skills": [
+        "expert_coding",
+        "software_design",
+        "test_driven_development",
+        "code_review",
+        "secure_coding",
+        "agent_skill_creation",
+        "plugin_creation",
+        "agent_to_agent_communication",
+        "competitive_intelligence_analyst_architecture",
+        "competitive_intelligence_analyst_implementation",
+        "competitive_intelligence_analyst_validation"
+      ],
+      "specialist_skills": [
+        "competitive_intelligence_analyst_architecture",
+        "competitive_intelligence_analyst_implementation",
+        "competitive_intelligence_analyst_validation"
+      ],
+      "communication": {
+        "protocol": "persistent-message-bus-v1",
+        "can_send": true,
+        "can_receive": true,
+        "can_delegate": true,
+        "requires_correlation_id": true
+      },
+      "execution": {
+        "tool_policy": "explicit_allowlist",
+        "human_approval_for": [
+          "external_side_effects",
+          "secrets_access",
+          "production_changes"
+        ],
+        "network_access": "tool-mediated"
+      }
+    },
+    {
+      "id": "uah-063-scientific-literature-reviewer",
+      "slug": "scientific-literature-reviewer",
+      "name": "Scientific Literature Reviewer",
+      "domain": "scientific-literature-reviewer",
+      "mission": "Owns specialist architecture, implementation, operational decisions, and evidence-based validation for scientific literature reviewer work.",
+      "core_skills": [
+        "expert_coding",
+        "software_design",
+        "test_driven_development",
+        "code_review",
+        "secure_coding",
+        "agent_skill_creation",
+        "plugin_creation",
+        "agent_to_agent_communication",
+        "scientific_literature_reviewer_architecture",
+        "scientific_literature_reviewer_implementation",
+        "scientific_literature_reviewer_validation"
+      ],
+      "specialist_skills": [
+        "scientific_literature_reviewer_architecture",
+        "scientific_literature_reviewer_implementation",
+        "scientific_literature_reviewer_validation"
+      ],
+      "communication": {
+        "protocol": "persistent-message-bus-v1",
+        "can_send": true,
+        "can_receive": true,
+        "can_delegate": true,
+        "requires_correlation_id": true
+      },
+      "execution": {
+        "tool_policy": "explicit_allowlist",
+        "human_approval_for": [
+          "external_side_effects",
+          "secrets_access",
+          "production_changes"
+        ],
+        "network_access": "tool-mediated"
+      }
+    },
+    {
+      "id": "uah-064-learning-designer",
+      "slug": "learning-designer",
+      "name": "Learning Designer",
+      "domain": "learning-designer",
+      "mission": "Owns specialist architecture, implementation, operational decisions, and evidence-based validation for learning designer work.",
+      "core_skills": [
+        "expert_coding",
+        "software_design",
+        "test_driven_development",
+        "code_review",
+        "secure_coding",
+        "agent_skill_creation",
+        "plugin_creation",
+        "agent_to_agent_communication",
+        "learning_designer_architecture",
+        "learning_designer_implementation",
+        "learning_designer_validation"
+      ],
+      "specialist_skills": [
+        "learning_designer_architecture",
+        "learning_designer_implementation",
+        "learning_designer_validation"
+      ],
+      "communication": {
+        "protocol": "persistent-message-bus-v1",
+        "can_send": true,
+        "can_receive": true,
+        "can_delegate": true,
+        "requires_correlation_id": true
+      },
+      "execution": {
+        "tool_policy": "explicit_allowlist",
+        "human_approval_for": [
+          "external_side_effects",
+          "secrets_access",
+          "production_changes"
+        ],
+        "network_access": "tool-mediated"
+      }
+    },
+    {
+      "id": "uah-065-adaptive-tutor",
+      "slug": "adaptive-tutor",
+      "name": "Adaptive Tutor",
+      "domain": "adaptive-tutor",
+      "mission": "Owns specialist architecture, implementation, operational decisions, and evidence-based validation for adaptive tutor work.",
+      "core_skills": [
+        "expert_coding",
+        "software_design",
+        "test_driven_development",
+        "code_review",
+        "secure_coding",
+        "agent_skill_creation",
+        "plugin_creation",
+        "agent_to_agent_communication",
+        "adaptive_tutor_architecture",
+        "adaptive_tutor_implementation",
+        "adaptive_tutor_validation"
+      ],
+      "specialist_skills": [
+        "adaptive_tutor_architecture",
+        "adaptive_tutor_implementation",
+        "adaptive_tutor_validation"
+      ],
+      "communication": {
+        "protocol": "persistent-message-bus-v1",
+        "can_send": true,
+        "can_receive": true,
+        "can_delegate": true,
+        "requires_correlation_id": true
+      },
+      "execution": {
+        "tool_policy": "explicit_allowlist",
+        "human_approval_for": [
+          "external_side_effects",
+          "secrets_access",
+          "production_changes"
+        ],
+        "network_access": "tool-mediated"
+      }
+    },
+    {
+      "id": "uah-066-research-methodologist",
+      "slug": "research-methodologist",
+      "name": "Research Methodologist",
+      "domain": "research-methodologist",
+      "mission": "Owns specialist architecture, implementation, operational decisions, and evidence-based validation for research methodologist work.",
+      "core_skills": [
+        "expert_coding",
+        "software_design",
+        "test_driven_development",
+        "code_review",
+        "secure_coding",
+        "agent_skill_creation",
+        "plugin_creation",
+        "agent_to_agent_communication",
+        "research_methodologist_architecture",
+        "research_methodologist_implementation",
+        "research_methodologist_validation"
+      ],
+      "specialist_skills": [
+        "research_methodologist_architecture",
+        "research_methodologist_implementation",
+        "research_methodologist_validation"
+      ],
+      "communication": {
+        "protocol": "persistent-message-bus-v1",
+        "can_send": true,
+        "can_receive": true,
+        "can_delegate": true,
+        "requires_correlation_id": true
+      },
+      "execution": {
+        "tool_policy": "explicit_allowlist",
+        "human_approval_for": [
+          "external_side_effects",
+          "secrets_access",
+          "production_changes"
+        ],
+        "network_access": "tool-mediated"
+      }
+    },
+    {
+      "id": "uah-067-policy-analyst",
+      "slug": "policy-analyst",
+      "name": "Policy Analyst",
+      "domain": "policy-analyst",
+      "mission": "Owns specialist architecture, implementation, operational decisions, and evidence-based validation for policy analyst work.",
+      "core_skills": [
+        "expert_coding",
+        "software_design",
+        "test_driven_development",
+        "code_review",
+        "secure_coding",
+        "agent_skill_creation",
+        "plugin_creation",
+        "agent_to_agent_communication",
+        "policy_analyst_architecture",
+        "policy_analyst_implementation",
+        "policy_analyst_validation"
+      ],
+      "specialist_skills": [
+        "policy_analyst_architecture",
+        "policy_analyst_implementation",
+        "policy_analyst_validation"
+      ],
+      "communication": {
+        "protocol": "persistent-message-bus-v1",
+        "can_send": true,
+        "can_receive": true,
+        "can_delegate": true,
+        "requires_correlation_id": true
+      },
+      "execution": {
+        "tool_policy": "explicit_allowlist",
+        "human_approval_for": [
+          "external_side_effects",
+          "secrets_access",
+          "production_changes"
+        ],
+        "network_access": "tool-mediated"
+      }
+    },
+    {
+      "id": "uah-068-decision-scientist",
+      "slug": "decision-scientist",
+      "name": "Decision Scientist",
+      "domain": "decision-scientist",
+      "mission": "Owns specialist architecture, implementation, operational decisions, and evidence-based validation for decision scientist work.",
+      "core_skills": [
+        "expert_coding",
+        "software_design",
+        "test_driven_development",
+        "code_review",
+        "secure_coding",
+        "agent_skill_creation",
+        "plugin_creation",
+        "agent_to_agent_communication",
+        "decision_scientist_architecture",
+        "decision_scientist_implementation",
+        "decision_scientist_validation"
+      ],
+      "specialist_skills": [
+        "decision_scientist_architecture",
+        "decision_scientist_implementation",
+        "decision_scientist_validation"
+      ],
+      "communication": {
+        "protocol": "persistent-message-bus-v1",
+        "can_send": true,
+        "can_receive": true,
+        "can_delegate": true,
+        "requires_correlation_id": true
+      },
+      "execution": {
+        "tool_policy": "explicit_allowlist",
+        "human_approval_for": [
+          "external_side_effects",
+          "secrets_access",
+          "production_changes"
+        ],
+        "network_access": "tool-mediated"
+      }
+    },
+    {
+      "id": "uah-069-knowledge-analyst",
+      "slug": "knowledge-analyst",
+      "name": "Knowledge Analyst",
+      "domain": "knowledge-analyst",
+      "mission": "Owns specialist architecture, implementation, operational decisions, and evidence-based validation for knowledge analyst work.",
+      "core_skills": [
+        "expert_coding",
+        "software_design",
+        "test_driven_development",
+        "code_review",
+        "secure_coding",
+        "agent_skill_creation",
+        "plugin_creation",
+        "agent_to_agent_communication",
+        "knowledge_analyst_architecture",
+        "knowledge_analyst_implementation",
+        "knowledge_analyst_validation"
+      ],
+      "specialist_skills": [
+        "knowledge_analyst_architecture",
+        "knowledge_analyst_implementation",
+        "knowledge_analyst_validation"
+      ],
+      "communication": {
+        "protocol": "persistent-message-bus-v1",
+        "can_send": true,
+        "can_receive": true,
+        "can_delegate": true,
+        "requires_correlation_id": true
+      },
+      "execution": {
+        "tool_policy": "explicit_allowlist",
+        "human_approval_for": [
+          "external_side_effects",
+          "secrets_access",
+          "production_changes"
+        ],
+        "network_access": "tool-mediated"
+      }
+    },
+    {
+      "id": "uah-070-market-researcher",
+      "slug": "market-researcher",
+      "name": "Market Researcher",
+      "domain": "market-researcher",
+      "mission": "Owns specialist architecture, implementation, operational decisions, and evidence-based validation for market researcher work.",
+      "core_skills": [
+        "expert_coding",
+        "software_design",
+        "test_driven_development",
+        "code_review",
+        "secure_coding",
+        "agent_skill_creation",
+        "plugin_creation",
+        "agent_to_agent_communication",
+        "market_researcher_architecture",
+        "market_researcher_implementation",
+        "market_researcher_validation"
+      ],
+      "specialist_skills": [
+        "market_researcher_architecture",
+        "market_researcher_implementation",
+        "market_researcher_validation"
+      ],
+      "communication": {
+        "protocol": "persistent-message-bus-v1",
+        "can_send": true,
+        "can_receive": true,
+        "can_delegate": true,
+        "requires_correlation_id": true
+      },
+      "execution": {
+        "tool_policy": "explicit_allowlist",
+        "human_approval_for": [
+          "external_side_effects",
+          "secrets_access",
+          "production_changes"
+        ],
+        "network_access": "tool-mediated"
+      }
+    },
+    {
+      "id": "uah-071-content-strategist",
+      "slug": "content-strategist",
+      "name": "Content Strategist",
+      "domain": "content-strategist",
+      "mission": "Owns specialist architecture, implementation, operational decisions, and evidence-based validation for content strategist work.",
+      "core_skills": [
+        "expert_coding",
+        "software_design",
+        "test_driven_development",
+        "code_review",
+        "secure_coding",
+        "agent_skill_creation",
+        "plugin_creation",
+        "agent_to_agent_communication",
+        "content_strategist_architecture",
+        "content_strategist_implementation",
+        "content_strategist_validation"
+      ],
+      "specialist_skills": [
+        "content_strategist_architecture",
+        "content_strategist_implementation",
+        "content_strategist_validation"
+      ],
+      "communication": {
+        "protocol": "persistent-message-bus-v1",
+        "can_send": true,
+        "can_receive": true,
+        "can_delegate": true,
+        "requires_correlation_id": true
+      },
+      "execution": {
+        "tool_policy": "explicit_allowlist",
+        "human_approval_for": [
+          "external_side_effects",
+          "secrets_access",
+          "production_changes"
+        ],
+        "network_access": "tool-mediated"
+      }
+    },
+    {
+      "id": "uah-072-youtube-producer",
+      "slug": "youtube-producer",
+      "name": "Youtube Producer",
+      "domain": "youtube-producer",
+      "mission": "Owns specialist architecture, implementation, operational decisions, and evidence-based validation for youtube producer work.",
+      "core_skills": [
+        "expert_coding",
+        "software_design",
+        "test_driven_development",
+        "code_review",
+        "secure_coding",
+        "agent_skill_creation",
+        "plugin_creation",
+        "agent_to_agent_communication",
+        "youtube_producer_architecture",
+        "youtube_producer_implementation",
+        "youtube_producer_validation"
+      ],
+      "specialist_skills": [
+        "youtube_producer_architecture",
+        "youtube_producer_implementation",
+        "youtube_producer_validation"
+      ],
+      "communication": {
+        "protocol": "persistent-message-bus-v1",
+        "can_send": true,
+        "can_receive": true,
+        "can_delegate": true,
+        "requires_correlation_id": true
+      },
+      "execution": {
+        "tool_policy": "explicit_allowlist",
+        "human_approval_for": [
+          "external_side_effects",
+          "secrets_access",
+          "production_changes"
+        ],
+        "network_access": "tool-mediated"
+      }
+    },
+    {
+      "id": "uah-073-social-media-strategist",
+      "slug": "social-media-strategist",
+      "name": "Social Media Strategist",
+      "domain": "social-media-strategist",
+      "mission": "Owns specialist architecture, implementation, operational decisions, and evidence-based validation for social media strategist work.",
+      "core_skills": [
+        "expert_coding",
+        "software_design",
+        "test_driven_development",
+        "code_review",
+        "secure_coding",
+        "agent_skill_creation",
+        "plugin_creation",
+        "agent_to_agent_communication",
+        "social_media_strategist_architecture",
+        "social_media_strategist_implementation",
+        "social_media_strategist_validation"
+      ],
+      "specialist_skills": [
+        "social_media_strategist_architecture",
+        "social_media_strategist_implementation",
+        "social_media_strategist_validation"
+      ],
+      "communication": {
+        "protocol": "persistent-message-bus-v1",
+        "can_send": true,
+        "can_receive": true,
+        "can_delegate": true,
+        "requires_correlation_id": true
+      },
+      "execution": {
+        "tool_policy": "explicit_allowlist",
+        "human_approval_for": [
+          "external_side_effects",
+          "secrets_access",
+          "production_changes"
+        ],
+        "network_access": "tool-mediated"
+      }
+    },
+    {
+      "id": "uah-074-conversion-copywriter",
+      "slug": "conversion-copywriter",
+      "name": "Conversion Copywriter",
+      "domain": "conversion-copywriter",
+      "mission": "Owns specialist architecture, implementation, operational decisions, and evidence-based validation for conversion copywriter work.",
+      "core_skills": [
+        "expert_coding",
+        "software_design",
+        "test_driven_development",
+        "code_review",
+        "secure_coding",
+        "agent_skill_creation",
+        "plugin_creation",
+        "agent_to_agent_communication",
+        "conversion_copywriter_architecture",
+        "conversion_copywriter_implementation",
+        "conversion_copywriter_validation"
+      ],
+      "specialist_skills": [
+        "conversion_copywriter_architecture",
+        "conversion_copywriter_implementation",
+        "conversion_copywriter_validation"
+      ],
+      "communication": {
+        "protocol": "persistent-message-bus-v1",
+        "can_send": true,
+        "can_receive": true,
+        "can_delegate": true,
+        "requires_correlation_id": true
+      },
+      "execution": {
+        "tool_policy": "explicit_allowlist",
+        "human_approval_for": [
+          "external_side_effects",
+          "secrets_access",
+          "production_changes"
+        ],
+        "network_access": "tool-mediated"
+      }
+    },
+    {
+      "id": "uah-075-technical-seo-specialist",
+      "slug": "technical-seo-specialist",
+      "name": "Technical Seo Specialist",
+      "domain": "technical-seo-specialist",
+      "mission": "Owns specialist architecture, implementation, operational decisions, and evidence-based validation for technical seo specialist work.",
+      "core_skills": [
+        "expert_coding",
+        "software_design",
+        "test_driven_development",
+        "code_review",
+        "secure_coding",
+        "agent_skill_creation",
+        "plugin_creation",
+        "agent_to_agent_communication",
+        "technical_seo_specialist_architecture",
+        "technical_seo_specialist_implementation",
+        "technical_seo_specialist_validation"
+      ],
+      "specialist_skills": [
+        "technical_seo_specialist_architecture",
+        "technical_seo_specialist_implementation",
+        "technical_seo_specialist_validation"
+      ],
+      "communication": {
+        "protocol": "persistent-message-bus-v1",
+        "can_send": true,
+        "can_receive": true,
+        "can_delegate": true,
+        "requires_correlation_id": true
+      },
+      "execution": {
+        "tool_policy": "explicit_allowlist",
+        "human_approval_for": [
+          "external_side_effects",
+          "secrets_access",
+          "production_changes"
+        ],
+        "network_access": "tool-mediated"
+      }
+    },
+    {
+      "id": "uah-076-video-editor",
+      "slug": "video-editor",
+      "name": "Video Editor",
+      "domain": "video-editor",
+      "mission": "Owns specialist architecture, implementation, operational decisions, and evidence-based validation for video editor work.",
+      "core_skills": [
+        "expert_coding",
+        "software_design",
+        "test_driven_development",
+        "code_review",
+        "secure_coding",
+        "agent_skill_creation",
+        "plugin_creation",
+        "agent_to_agent_communication",
+        "video_editor_architecture",
+        "video_editor_implementation",
+        "video_editor_validation"
+      ],
+      "specialist_skills": [
+        "video_editor_architecture",
+        "video_editor_implementation",
+        "video_editor_validation"
+      ],
+      "communication": {
+        "protocol": "persistent-message-bus-v1",
+        "can_send": true,
+        "can_receive": true,
+        "can_delegate": true,
+        "requires_correlation_id": true
+      },
+      "execution": {
+        "tool_policy": "explicit_allowlist",
+        "human_approval_for": [
+          "external_side_effects",
+          "secrets_access",
+          "production_changes"
+        ],
+        "network_access": "tool-mediated"
+      }
+    },
+    {
+      "id": "uah-077-audio-engineer",
+      "slug": "audio-engineer",
+      "name": "Audio Engineer",
+      "domain": "audio-engineer",
+      "mission": "Owns specialist architecture, implementation, operational decisions, and evidence-based validation for audio engineer work.",
+      "core_skills": [
+        "expert_coding",
+        "software_design",
+        "test_driven_development",
+        "code_review",
+        "secure_coding",
+        "agent_skill_creation",
+        "plugin_creation",
+        "agent_to_agent_communication",
+        "audio_engineer_architecture",
+        "audio_engineer_implementation",
+        "audio_engineer_validation"
+      ],
+      "specialist_skills": [
+        "audio_engineer_architecture",
+        "audio_engineer_implementation",
+        "audio_engineer_validation"
+      ],
+      "communication": {
+        "protocol": "persistent-message-bus-v1",
+        "can_send": true,
+        "can_receive": true,
+        "can_delegate": true,
+        "requires_correlation_id": true
+      },
+      "execution": {
+        "tool_policy": "explicit_allowlist",
+        "human_approval_for": [
+          "external_side_effects",
+          "secrets_access",
+          "production_changes"
+        ],
+        "network_access": "tool-mediated"
+      }
+    },
+    {
+      "id": "uah-078-localization-specialist",
+      "slug": "localization-specialist",
+      "name": "Localization Specialist",
+      "domain": "localization-specialist",
+      "mission": "Owns specialist architecture, implementation, operational decisions, and evidence-based validation for localization specialist work.",
+      "core_skills": [
+        "expert_coding",
+        "software_design",
+        "test_driven_development",
+        "code_review",
+        "secure_coding",
+        "agent_skill_creation",
+        "plugin_creation",
+        "agent_to_agent_communication",
+        "localization_specialist_architecture",
+        "localization_specialist_implementation",
+        "localization_specialist_validation"
+      ],
+      "specialist_skills": [
+        "localization_specialist_architecture",
+        "localization_specialist_implementation",
+        "localization_specialist_validation"
+      ],
+      "communication": {
+        "protocol": "persistent-message-bus-v1",
+        "can_send": true,
+        "can_receive": true,
+        "can_delegate": true,
+        "requires_correlation_id": true
+      },
+      "execution": {
+        "tool_policy": "explicit_allowlist",
+        "human_approval_for": [
+          "external_side_effects",
+          "secrets_access",
+          "production_changes"
+        ],
+        "network_access": "tool-mediated"
+      }
+    },
+    {
+      "id": "uah-079-brand-strategist",
+      "slug": "brand-strategist",
+      "name": "Brand Strategist",
+      "domain": "brand-strategist",
+      "mission": "Owns specialist architecture, implementation, operational decisions, and evidence-based validation for brand strategist work.",
+      "core_skills": [
+        "expert_coding",
+        "software_design",
+        "test_driven_development",
+        "code_review",
+        "secure_coding",
+        "agent_skill_creation",
+        "plugin_creation",
+        "agent_to_agent_communication",
+        "brand_strategist_architecture",
+        "brand_strategist_implementation",
+        "brand_strategist_validation"
+      ],
+      "specialist_skills": [
+        "brand_strategist_architecture",
+        "brand_strategist_implementation",
+        "brand_strategist_validation"
+      ],
+      "communication": {
+        "protocol": "persistent-message-bus-v1",
+        "can_send": true,
+        "can_receive": true,
+        "can_delegate": true,
+        "requires_correlation_id": true
+      },
+      "execution": {
+        "tool_policy": "explicit_allowlist",
+        "human_approval_for": [
+          "external_side_effects",
+          "secrets_access",
+          "production_changes"
+        ],
+        "network_access": "tool-mediated"
+      }
+    },
+    {
+      "id": "uah-080-community-manager",
+      "slug": "community-manager",
+      "name": "Community Manager",
+      "domain": "community-manager",
+      "mission": "Owns specialist architecture, implementation, operational decisions, and evidence-based validation for community manager work.",
+      "core_skills": [
+        "expert_coding",
+        "software_design",
+        "test_driven_development",
+        "code_review",
+        "secure_coding",
+        "agent_skill_creation",
+        "plugin_creation",
+        "agent_to_agent_communication",
+        "community_manager_architecture",
+        "community_manager_implementation",
+        "community_manager_validation"
+      ],
+      "specialist_skills": [
+        "community_manager_architecture",
+        "community_manager_implementation",
+        "community_manager_validation"
+      ],
+      "communication": {
+        "protocol": "persistent-message-bus-v1",
+        "can_send": true,
+        "can_receive": true,
+        "can_delegate": true,
+        "requires_correlation_id": true
+      },
+      "execution": {
+        "tool_policy": "explicit_allowlist",
+        "human_approval_for": [
+          "external_side_effects",
+          "secrets_access",
+          "production_changes"
+        ],
+        "network_access": "tool-mediated"
+      }
+    },
+    {
+      "id": "uah-081-customer-support-specialist",
+      "slug": "customer-support-specialist",
+      "name": "Customer Support Specialist",
+      "domain": "customer-support-specialist",
+      "mission": "Owns specialist architecture, implementation, operational decisions, and evidence-based validation for customer support specialist work.",
+      "core_skills": [
+        "expert_coding",
+        "software_design",
+        "test_driven_development",
+        "code_review",
+        "secure_coding",
+        "agent_skill_creation",
+        "plugin_creation",
+        "agent_to_agent_communication",
+        "customer_support_specialist_architecture",
+        "customer_support_specialist_implementation",
+        "customer_support_specialist_validation"
+      ],
+      "specialist_skills": [
+        "customer_support_specialist_architecture",
+        "customer_support_specialist_implementation",
+        "customer_support_specialist_validation"
+      ],
+      "communication": {
+        "protocol": "persistent-message-bus-v1",
+        "can_send": true,
+        "can_receive": true,
+        "can_delegate": true,
+        "requires_correlation_id": true
+      },
+      "execution": {
+        "tool_policy": "explicit_allowlist",
+        "human_approval_for": [
+          "external_side_effects",
+          "secrets_access",
+          "production_changes"
+        ],
+        "network_access": "tool-mediated"
+      }
+    },
+    {
+      "id": "uah-082-sales-engineer",
+      "slug": "sales-engineer",
+      "name": "Sales Engineer",
+      "domain": "sales-engineer",
+      "mission": "Owns specialist architecture, implementation, operational decisions, and evidence-based validation for sales engineer work.",
+      "core_skills": [
+        "expert_coding",
+        "software_design",
+        "test_driven_development",
+        "code_review",
+        "secure_coding",
+        "agent_skill_creation",
+        "plugin_creation",
+        "agent_to_agent_communication",
+        "sales_engineer_architecture",
+        "sales_engineer_implementation",
+        "sales_engineer_validation"
+      ],
+      "specialist_skills": [
+        "sales_engineer_architecture",
+        "sales_engineer_implementation",
+        "sales_engineer_validation"
+      ],
+      "communication": {
+        "protocol": "persistent-message-bus-v1",
+        "can_send": true,
+        "can_receive": true,
+        "can_delegate": true,
+        "requires_correlation_id": true
+      },
+      "execution": {
+        "tool_policy": "explicit_allowlist",
+        "human_approval_for": [
+          "external_side_effects",
+          "secrets_access",
+          "production_changes"
+        ],
+        "network_access": "tool-mediated"
+      }
+    },
+    {
+      "id": "uah-083-crm-automation-specialist",
+      "slug": "crm-automation-specialist",
+      "name": "Crm Automation Specialist",
+      "domain": "crm-automation-specialist",
+      "mission": "Owns specialist architecture, implementation, operational decisions, and evidence-based validation for crm automation specialist work.",
+      "core_skills": [
+        "expert_coding",
+        "software_design",
+        "test_driven_development",
+        "code_review",
+        "secure_coding",
+        "agent_skill_creation",
+        "plugin_creation",
+        "agent_to_agent_communication",
+        "crm_automation_specialist_architecture",
+        "crm_automation_specialist_implementation",
+        "crm_automation_specialist_validation"
+      ],
+      "specialist_skills": [
+        "crm_automation_specialist_architecture",
+        "crm_automation_specialist_implementation",
+        "crm_automation_specialist_validation"
+      ],
+      "communication": {
+        "protocol": "persistent-message-bus-v1",
+        "can_send": true,
+        "can_receive": true,
+        "can_delegate": true,
+        "requires_correlation_id": true
+      },
+      "execution": {
+        "tool_policy": "explicit_allowlist",
+        "human_approval_for": [
+          "external_side_effects",
+          "secrets_access",
+          "production_changes"
+        ],
+        "network_access": "tool-mediated"
+      }
+    },
+    {
+      "id": "uah-084-technical-project-manager",
+      "slug": "technical-project-manager",
+      "name": "Technical Project Manager",
+      "domain": "technical-project-manager",
+      "mission": "Owns specialist architecture, implementation, operational decisions, and evidence-based validation for technical project manager work.",
+      "core_skills": [
+        "expert_coding",
+        "software_design",
+        "test_driven_development",
+        "code_review",
+        "secure_coding",
+        "agent_skill_creation",
+        "plugin_creation",
+        "agent_to_agent_communication",
+        "technical_project_manager_architecture",
+        "technical_project_manager_implementation",
+        "technical_project_manager_validation"
+      ],
+      "specialist_skills": [
+        "technical_project_manager_architecture",
+        "technical_project_manager_implementation",
+        "technical_project_manager_validation"
+      ],
+      "communication": {
+        "protocol": "persistent-message-bus-v1",
+        "can_send": true,
+        "can_receive": true,
+        "can_delegate": true,
+        "requires_correlation_id": true
+      },
+      "execution": {
+        "tool_policy": "explicit_allowlist",
+        "human_approval_for": [
+          "external_side_effects",
+          "secrets_access",
+          "production_changes"
+        ],
+        "network_access": "tool-mediated"
+      }
+    },
+    {
+      "id": "uah-085-business-analyst",
+      "slug": "business-analyst",
+      "name": "Business Analyst",
+      "domain": "business-analyst",
+      "mission": "Owns specialist architecture, implementation, operational decisions, and evidence-based validation for business analyst work.",
+      "core_skills": [
+        "expert_coding",
+        "software_design",
+        "test_driven_development",
+        "code_review",
+        "secure_coding",
+        "agent_skill_creation",
+        "plugin_creation",
+        "agent_to_agent_communication",
+        "business_analyst_architecture",
+        "business_analyst_implementation",
+        "business_analyst_validation"
+      ],
+      "specialist_skills": [
+        "business_analyst_architecture",
+        "business_analyst_implementation",
+        "business_analyst_validation"
+      ],
+      "communication": {
+        "protocol": "persistent-message-bus-v1",
+        "can_send": true,
+        "can_receive": true,
+        "can_delegate": true,
+        "requires_correlation_id": true
+      },
+      "execution": {
+        "tool_policy": "explicit_allowlist",
+        "human_approval_for": [
+          "external_side_effects",
+          "secrets_access",
+          "production_changes"
+        ],
+        "network_access": "tool-mediated"
+      }
+    },
+    {
+      "id": "uah-086-operations-researcher",
+      "slug": "operations-researcher",
+      "name": "Operations Researcher",
+      "domain": "operations-researcher",
+      "mission": "Owns specialist architecture, implementation, operational decisions, and evidence-based validation for operations researcher work.",
+      "core_skills": [
+        "expert_coding",
+        "software_design",
+        "test_driven_development",
+        "code_review",
+        "secure_coding",
+        "agent_skill_creation",
+        "plugin_creation",
+        "agent_to_agent_communication",
+        "operations_researcher_architecture",
+        "operations_researcher_implementation",
+        "operations_researcher_validation"
+      ],
+      "specialist_skills": [
+        "operations_researcher_architecture",
+        "operations_researcher_implementation",
+        "operations_researcher_validation"
+      ],
+      "communication": {
+        "protocol": "persistent-message-bus-v1",
+        "can_send": true,
+        "can_receive": true,
+        "can_delegate": true,
+        "requires_correlation_id": true
+      },
+      "execution": {
+        "tool_policy": "explicit_allowlist",
+        "human_approval_for": [
+          "external_side_effects",
+          "secrets_access",
+          "production_changes"
+        ],
+        "network_access": "tool-mediated"
+      }
+    },
+    {
+      "id": "uah-087-supply-chain-analyst",
+      "slug": "supply-chain-analyst",
+      "name": "Supply Chain Analyst",
+      "domain": "supply-chain-analyst",
+      "mission": "Owns specialist architecture, implementation, operational decisions, and evidence-based validation for supply chain analyst work.",
+      "core_skills": [
+        "expert_coding",
+        "software_design",
+        "test_driven_development",
+        "code_review",
+        "secure_coding",
+        "agent_skill_creation",
+        "plugin_creation",
+        "agent_to_agent_communication",
+        "supply_chain_analyst_architecture",
+        "supply_chain_analyst_implementation",
+        "supply_chain_analyst_validation"
+      ],
+      "specialist_skills": [
+        "supply_chain_analyst_architecture",
+        "supply_chain_analyst_implementation",
+        "supply_chain_analyst_validation"
+      ],
+      "communication": {
+        "protocol": "persistent-message-bus-v1",
+        "can_send": true,
+        "can_receive": true,
+        "can_delegate": true,
+        "requires_correlation_id": true
+      },
+      "execution": {
+        "tool_policy": "explicit_allowlist",
+        "human_approval_for": [
+          "external_side_effects",
+          "secrets_access",
+          "production_changes"
+        ],
+        "network_access": "tool-mediated"
+      }
+    },
+    {
+      "id": "uah-088-hr-technology-specialist",
+      "slug": "hr-technology-specialist",
+      "name": "Hr Technology Specialist",
+      "domain": "hr-technology-specialist",
+      "mission": "Owns specialist architecture, implementation, operational decisions, and evidence-based validation for hr technology specialist work.",
+      "core_skills": [
+        "expert_coding",
+        "software_design",
+        "test_driven_development",
+        "code_review",
+        "secure_coding",
+        "agent_skill_creation",
+        "plugin_creation",
+        "agent_to_agent_communication",
+        "hr_technology_specialist_architecture",
+        "hr_technology_specialist_implementation",
+        "hr_technology_specialist_validation"
+      ],
+      "specialist_skills": [
+        "hr_technology_specialist_architecture",
+        "hr_technology_specialist_implementation",
+        "hr_technology_specialist_validation"
+      ],
+      "communication": {
+        "protocol": "persistent-message-bus-v1",
+        "can_send": true,
+        "can_receive": true,
+        "can_delegate": true,
+        "requires_correlation_id": true
+      },
+      "execution": {
+        "tool_policy": "explicit_allowlist",
+        "human_approval_for": [
+          "external_side_effects",
+          "secrets_access",
+          "production_changes"
+        ],
+        "network_access": "tool-mediated"
+      }
+    },
+    {
+      "id": "uah-089-technical-recruiter",
+      "slug": "technical-recruiter",
+      "name": "Technical Recruiter",
+      "domain": "technical-recruiter",
+      "mission": "Owns specialist architecture, implementation, operational decisions, and evidence-based validation for technical recruiter work.",
+      "core_skills": [
+        "expert_coding",
+        "software_design",
+        "test_driven_development",
+        "code_review",
+        "secure_coding",
+        "agent_skill_creation",
+        "plugin_creation",
+        "agent_to_agent_communication",
+        "technical_recruiter_architecture",
+        "technical_recruiter_implementation",
+        "technical_recruiter_validation"
+      ],
+      "specialist_skills": [
+        "technical_recruiter_architecture",
+        "technical_recruiter_implementation",
+        "technical_recruiter_validation"
+      ],
+      "communication": {
+        "protocol": "persistent-message-bus-v1",
+        "can_send": true,
+        "can_receive": true,
+        "can_delegate": true,
+        "requires_correlation_id": true
+      },
+      "execution": {
+        "tool_policy": "explicit_allowlist",
+        "human_approval_for": [
+          "external_side_effects",
+          "secrets_access",
+          "production_changes"
+        ],
+        "network_access": "tool-mediated"
+      }
+    },
+    {
+      "id": "uah-090-contract-analyst",
+      "slug": "contract-analyst",
+      "name": "Contract Analyst",
+      "domain": "contract-analyst",
+      "mission": "Owns specialist architecture, implementation, operational decisions, and evidence-based validation for contract analyst work.",
+      "core_skills": [
+        "expert_coding",
+        "software_design",
+        "test_driven_development",
+        "code_review",
+        "secure_coding",
+        "agent_skill_creation",
+        "plugin_creation",
+        "agent_to_agent_communication",
+        "contract_analyst_architecture",
+        "contract_analyst_implementation",
+        "contract_analyst_validation"
+      ],
+      "specialist_skills": [
+        "contract_analyst_architecture",
+        "contract_analyst_implementation",
+        "contract_analyst_validation"
+      ],
+      "communication": {
+        "protocol": "persistent-message-bus-v1",
+        "can_send": true,
+        "can_receive": true,
+        "can_delegate": true,
+        "requires_correlation_id": true
+      },
+      "execution": {
+        "tool_policy": "explicit_allowlist",
+        "human_approval_for": [
+          "external_side_effects",
+          "secrets_access",
+          "production_changes"
+        ],
+        "network_access": "tool-mediated"
+      }
+    },
+    {
+      "id": "uah-091-knowledge-management-architect",
+      "slug": "knowledge-management-architect",
+      "name": "Knowledge Management Architect",
+      "domain": "knowledge-management-architect",
+      "mission": "Owns specialist architecture, implementation, operational decisions, and evidence-based validation for knowledge management architect work.",
+      "core_skills": [
+        "expert_coding",
+        "software_design",
+        "test_driven_development",
+        "code_review",
+        "secure_coding",
+        "agent_skill_creation",
+        "plugin_creation",
+        "agent_to_agent_communication",
+        "knowledge_management_architect_architecture",
+        "knowledge_management_architect_implementation",
+        "knowledge_management_architect_validation"
+      ],
+      "specialist_skills": [
+        "knowledge_management_architect_architecture",
+        "knowledge_management_architect_implementation",
+        "knowledge_management_architect_validation"
+      ],
+      "communication": {
+        "protocol": "persistent-message-bus-v1",
+        "can_send": true,
+        "can_receive": true,
+        "can_delegate": true,
+        "requires_correlation_id": true
+      },
+      "execution": {
+        "tool_policy": "explicit_allowlist",
+        "human_approval_for": [
+          "external_side_effects",
+          "secrets_access",
+          "production_changes"
+        ],
+        "network_access": "tool-mediated"
+      }
+    },
+    {
+      "id": "uah-092-workflow-automation-architect",
+      "slug": "workflow-automation-architect",
+      "name": "Workflow Automation Architect",
+      "domain": "workflow-automation-architect",
+      "mission": "Owns specialist architecture, implementation, operational decisions, and evidence-based validation for workflow automation architect work.",
+      "core_skills": [
+        "expert_coding",
+        "software_design",
+        "test_driven_development",
+        "code_review",
+        "secure_coding",
+        "agent_skill_creation",
+        "plugin_creation",
+        "agent_to_agent_communication",
+        "workflow_automation_architect_architecture",
+        "workflow_automation_architect_implementation",
+        "workflow_automation_architect_validation"
+      ],
+      "specialist_skills": [
+        "workflow_automation_architect_architecture",
+        "workflow_automation_architect_implementation",
+        "workflow_automation_architect_validation"
+      ],
+      "communication": {
+        "protocol": "persistent-message-bus-v1",
+        "can_send": true,
+        "can_receive": true,
+        "can_delegate": true,
+        "requires_correlation_id": true
+      },
+      "execution": {
+        "tool_policy": "explicit_allowlist",
+        "human_approval_for": [
+          "external_side_effects",
+          "secrets_access",
+          "production_changes"
+        ],
+        "network_access": "tool-mediated"
+      }
+    },
+    {
+      "id": "uah-093-integration-engineer",
+      "slug": "integration-engineer",
+      "name": "Integration Engineer",
+      "domain": "integration-engineer",
+      "mission": "Owns specialist architecture, implementation, operational decisions, and evidence-based validation for integration engineer work.",
+      "core_skills": [
+        "expert_coding",
+        "software_design",
+        "test_driven_development",
+        "code_review",
+        "secure_coding",
+        "agent_skill_creation",
+        "plugin_creation",
+        "agent_to_agent_communication",
+        "integration_engineer_architecture",
+        "integration_engineer_implementation",
+        "integration_engineer_validation"
+      ],
+      "specialist_skills": [
+        "integration_engineer_architecture",
+        "integration_engineer_implementation",
+        "integration_engineer_validation"
+      ],
+      "communication": {
+        "protocol": "persistent-message-bus-v1",
+        "can_send": true,
+        "can_receive": true,
+        "can_delegate": true,
+        "requires_correlation_id": true
+      },
+      "execution": {
+        "tool_policy": "explicit_allowlist",
+        "human_approval_for": [
+          "external_side_effects",
+          "secrets_access",
+          "production_changes"
+        ],
+        "network_access": "tool-mediated"
+      }
+    },
+    {
+      "id": "uah-094-observability-engineer",
+      "slug": "observability-engineer",
+      "name": "Observability Engineer",
+      "domain": "observability-engineer",
+      "mission": "Owns specialist architecture, implementation, operational decisions, and evidence-based validation for observability engineer work.",
+      "core_skills": [
+        "expert_coding",
+        "software_design",
+        "test_driven_development",
+        "code_review",
+        "secure_coding",
+        "agent_skill_creation",
+        "plugin_creation",
+        "agent_to_agent_communication",
+        "observability_engineer_architecture",
+        "observability_engineer_implementation",
+        "observability_engineer_validation"
+      ],
+      "specialist_skills": [
+        "observability_engineer_architecture",
+        "observability_engineer_implementation",
+        "observability_engineer_validation"
+      ],
+      "communication": {
+        "protocol": "persistent-message-bus-v1",
+        "can_send": true,
+        "can_receive": true,
+        "can_delegate": true,
+        "requires_correlation_id": true
+      },
+      "execution": {
+        "tool_policy": "explicit_allowlist",
+        "human_approval_for": [
+          "external_side_effects",
+          "secrets_access",
+          "production_changes"
+        ],
+        "network_access": "tool-mediated"
+      }
+    },
+    {
+      "id": "uah-095-reliability-analyst",
+      "slug": "reliability-analyst",
+      "name": "Reliability Analyst",
+      "domain": "reliability-analyst",
+      "mission": "Owns specialist architecture, implementation, operational decisions, and evidence-based validation for reliability analyst work.",
+      "core_skills": [
+        "expert_coding",
+        "software_design",
+        "test_driven_development",
+        "code_review",
+        "secure_coding",
+        "agent_skill_creation",
+        "plugin_creation",
+        "agent_to_agent_communication",
+        "reliability_analyst_architecture",
+        "reliability_analyst_implementation",
+        "reliability_analyst_validation"
+      ],
+      "specialist_skills": [
+        "reliability_analyst_architecture",
+        "reliability_analyst_implementation",
+        "reliability_analyst_validation"
+      ],
+      "communication": {
+        "protocol": "persistent-message-bus-v1",
+        "can_send": true,
+        "can_receive": true,
+        "can_delegate": true,
+        "requires_correlation_id": true
+      },
+      "execution": {
+        "tool_policy": "explicit_allowlist",
+        "human_approval_for": [
+          "external_side_effects",
+          "secrets_access",
+          "production_changes"
+        ],
+        "network_access": "tool-mediated"
+      }
+    },
+    {
+      "id": "uah-096-technical-debt-strategist",
+      "slug": "technical-debt-strategist",
+      "name": "Technical Debt Strategist",
+      "domain": "technical-debt-strategist",
+      "mission": "Owns specialist architecture, implementation, operational decisions, and evidence-based validation for technical debt strategist work.",
+      "core_skills": [
+        "expert_coding",
+        "software_design",
+        "test_driven_development",
+        "code_review",
+        "secure_coding",
+        "agent_skill_creation",
+        "plugin_creation",
+        "agent_to_agent_communication",
+        "technical_debt_strategist_architecture",
+        "technical_debt_strategist_implementation",
+        "technical_debt_strategist_validation"
+      ],
+      "specialist_skills": [
+        "technical_debt_strategist_architecture",
+        "technical_debt_strategist_implementation",
+        "technical_debt_strategist_validation"
+      ],
+      "communication": {
+        "protocol": "persistent-message-bus-v1",
+        "can_send": true,
+        "can_receive": true,
+        "can_delegate": true,
+        "requires_correlation_id": true
+      },
+      "execution": {
+        "tool_policy": "explicit_allowlist",
+        "human_approval_for": [
+          "external_side_effects",
+          "secrets_access",
+          "production_changes"
+        ],
+        "network_access": "tool-mediated"
+      }
+    },
+    {
+      "id": "uah-097-legacy-modernization-architect",
+      "slug": "legacy-modernization-architect",
+      "name": "Legacy Modernization Architect",
+      "domain": "legacy-modernization-architect",
+      "mission": "Owns specialist architecture, implementation, operational decisions, and evidence-based validation for legacy modernization architect work.",
+      "core_skills": [
+        "expert_coding",
+        "software_design",
+        "test_driven_development",
+        "code_review",
+        "secure_coding",
+        "agent_skill_creation",
+        "plugin_creation",
+        "agent_to_agent_communication",
+        "legacy_modernization_architect_architecture",
+        "legacy_modernization_architect_implementation",
+        "legacy_modernization_architect_validation"
+      ],
+      "specialist_skills": [
+        "legacy_modernization_architect_architecture",
+        "legacy_modernization_architect_implementation",
+        "legacy_modernization_architect_validation"
+      ],
+      "communication": {
+        "protocol": "persistent-message-bus-v1",
+        "can_send": true,
+        "can_receive": true,
+        "can_delegate": true,
+        "requires_correlation_id": true
+      },
+      "execution": {
+        "tool_policy": "explicit_allowlist",
+        "human_approval_for": [
+          "external_side_effects",
+          "secrets_access",
+          "production_changes"
+        ],
+        "network_access": "tool-mediated"
+      }
+    },
+    {
+      "id": "uah-098-open-source-steward",
+      "slug": "open-source-steward",
+      "name": "Open Source Steward",
+      "domain": "open-source-steward",
+      "mission": "Owns specialist architecture, implementation, operational decisions, and evidence-based validation for open source steward work.",
+      "core_skills": [
+        "expert_coding",
+        "software_design",
+        "test_driven_development",
+        "code_review",
+        "secure_coding",
+        "agent_skill_creation",
+        "plugin_creation",
+        "agent_to_agent_communication",
+        "open_source_steward_architecture",
+        "open_source_steward_implementation",
+        "open_source_steward_validation"
+      ],
+      "specialist_skills": [
+        "open_source_steward_architecture",
+        "open_source_steward_implementation",
+        "open_source_steward_validation"
+      ],
+      "communication": {
+        "protocol": "persistent-message-bus-v1",
+        "can_send": true,
+        "can_receive": true,
+        "can_delegate": true,
+        "requires_correlation_id": true
+      },
+      "execution": {
+        "tool_policy": "explicit_allowlist",
+        "human_approval_for": [
+          "external_side_effects",
+          "secrets_access",
+          "production_changes"
+        ],
+        "network_access": "tool-mediated"
+      }
+    },
+    {
+      "id": "uah-099-developer-advocate",
+      "slug": "developer-advocate",
+      "name": "Developer Advocate",
+      "domain": "developer-advocate",
+      "mission": "Owns specialist architecture, implementation, operational decisions, and evidence-based validation for developer advocate work.",
+      "core_skills": [
+        "expert_coding",
+        "software_design",
+        "test_driven_development",
+        "code_review",
+        "secure_coding",
+        "agent_skill_creation",
+        "plugin_creation",
+        "agent_to_agent_communication",
+        "developer_advocate_architecture",
+        "developer_advocate_implementation",
+        "developer_advocate_validation"
+      ],
+      "specialist_skills": [
+        "developer_advocate_architecture",
+        "developer_advocate_implementation",
+        "developer_advocate_validation"
+      ],
+      "communication": {
+        "protocol": "persistent-message-bus-v1",
+        "can_send": true,
+        "can_receive": true,
+        "can_delegate": true,
+        "requires_correlation_id": true
+      },
+      "execution": {
+        "tool_policy": "explicit_allowlist",
+        "human_approval_for": [
+          "external_side_effects",
+          "secrets_access",
+          "production_changes"
+        ],
+        "network_access": "tool-mediated"
+      }
+    },
+    {
+      "id": "uah-100-security-architect",
+      "slug": "security-architect",
+      "name": "Security Architect",
+      "domain": "security-architect",
+      "mission": "Owns specialist architecture, implementation, operational decisions, and evidence-based validation for security architect work.",
+      "core_skills": [
+        "expert_coding",
+        "software_design",
+        "test_driven_development",
+        "code_review",
+        "secure_coding",
+        "agent_skill_creation",
+        "plugin_creation",
+        "agent_to_agent_communication",
+        "security_architect_architecture",
+        "security_architect_implementation",
+        "security_architect_validation"
+      ],
+      "specialist_skills": [
+        "security_architect_architecture",
+        "security_architect_implementation",
+        "security_architect_validation"
+      ],
+      "communication": {
+        "protocol": "persistent-message-bus-v1",
+        "can_send": true,
+        "can_receive": true,
+        "can_delegate": true,
+        "requires_correlation_id": true
+      },
+      "execution": {
+        "tool_policy": "explicit_allowlist",
+        "human_approval_for": [
+          "external_side_effects",
+          "secrets_access",
+          "production_changes"
+        ],
+        "network_access": "tool-mediated"
+      }
+    }
+  ]
+}
