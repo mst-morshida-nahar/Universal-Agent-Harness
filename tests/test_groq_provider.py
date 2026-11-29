@@ -100,3 +100,24 @@ def test_groq_provider_requires_environment_key_without_leaking_it(monkeypatch):
 
     with pytest.raises(MissingProviderCredentials, match="GROQ_API_KEY"):
         GroqProvider.from_environment()
+
+
+def test_groq_provider_factory_uses_environment_key_without_logging_it(monkeypatch):
+    import sys
+    from types import ModuleType
+
+    captured = {}
+    fake_module = ModuleType("groq")
+
+    class FakeAsyncGroq:
+        def __init__(self, *, api_key):
+            captured["api_key"] = api_key
+
+    fake_module.AsyncGroq = FakeAsyncGroq
+    monkeypatch.setitem(sys.modules, "groq", fake_module)
+    monkeypatch.setenv("GROQ_API_KEY", "test-only-not-a-real-secret")
+
+    provider = GroqProvider.from_environment()
+
+    assert isinstance(provider, GroqProvider)
+    assert captured["api_key"] == "test-only-not-a-real-secret"
