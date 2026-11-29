@@ -24,7 +24,7 @@ async def main() -> int:
         )
     except Exception as exc:
         # Do not print request headers, environment values, or credential data.
-        print(f"Groq smoke test failed: {type(exc).__name__}: {exc}", file=sys.stderr)
+        print(f"Groq smoke test failed ({type(exc).__name__}). Check local configuration and provider status.", file=sys.stderr)
         return 1
 
     print(result.content)
