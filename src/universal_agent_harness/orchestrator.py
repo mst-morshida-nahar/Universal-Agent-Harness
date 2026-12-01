@@ -3,7 +3,6 @@ from __future__ import annotations
 
 import uuid
 from dataclasses import dataclass
-from typing import Any
 
 from .agent_fabric import PersistentMessageBus
 from .agents import AgentService
@@ -38,8 +37,8 @@ class WorkflowResult:
 
     @property
     def content(self) -> str:
-        return "\\n\\n".join(
-            f"[{step.step_id} / {step.agent}]\\n{step.content}" for step in self.steps
+        return "\n\n".join(
+            f"[{step.step_id} / {step.agent}]\n{step.content}" for step in self.steps
         )
 
 
@@ -116,15 +115,15 @@ class AgentOrchestrator:
                 completed[dependency]
                 for dependency in step.depends_on
             ]
-            context = "\\n\\n".join(
-                f"Dependency {item.step_id} ({item.agent}) result:\\n{item.content}"
+            context = "\n\n".join(
+                f"Dependency {item.step_id} ({item.agent}) result:\n{item.content}"
                 for item in upstream
             )
             task = (
-                f"Workflow: {plan.name}\\nObjective: {objective}\\n"
-                f"Your step: {step.task}\\n"
+                f"Workflow: {plan.name}\nObjective: {objective}\n"
+                f"Your step: {step.task}\n"
                 f"Acceptance: complete only this specialist step; report evidence, "
-                f"assumptions and remaining risks.\\n{context}"
+                f"assumptions and remaining risks.\n{context}"
             )
             task_message = self.message_bus.send(
                 sender=self.worker_id,
