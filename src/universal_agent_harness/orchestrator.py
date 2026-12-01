@@ -186,3 +186,41 @@ class AgentOrchestrator:
             correlation_id=correlation_id,
             steps=tuple(results),
         )
+
+
+def secure_software_delivery_workflow() -> WorkflowPlan:
+    """Reference workflow spanning architecture, implementation, QA, security and release."""
+    return WorkflowPlan(
+        name="secure-software-delivery",
+        steps=(
+            WorkflowStep(
+                id="architecture",
+                agent="software-architect",
+                task="Design the solution, interfaces, constraints, and acceptance criteria.",
+            ),
+            WorkflowStep(
+                id="implementation",
+                agent="backend-engineer",
+                task="Implement the approved design with focused automated tests.",
+                depends_on=("architecture",),
+            ),
+            WorkflowStep(
+                id="quality-gate",
+                agent="qa-engineer",
+                task="Assess test coverage, edge cases, regressions, and reproducibility.",
+                depends_on=("implementation",),
+            ),
+            WorkflowStep(
+                id="security-review",
+                agent="security-architect",
+                task="Review threat boundaries, data handling, access control, and unsafe behavior.",
+                depends_on=("implementation",),
+            ),
+            WorkflowStep(
+                id="release-readiness",
+                agent="release-manager",
+                task="Evaluate QA and security findings; produce a release readiness decision.",
+                depends_on=("quality-gate", "security-review"),
+            ),
+        ),
+    )
