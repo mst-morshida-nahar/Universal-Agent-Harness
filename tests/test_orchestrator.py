@@ -79,3 +79,19 @@ def test_orchestrator_rejects_unknown_dependency(tmp_path):
 
     with pytest.raises(ValueError, match="unknown dependency"):
         asyncio.run(orchestrator.run(plan, objective="Validate the plan"))
+
+
+def test_secure_software_delivery_template_uses_distinct_specialists():
+    from universal_agent_harness.orchestrator import secure_software_delivery_workflow
+
+    plan = secure_software_delivery_workflow()
+
+    assert plan.name == "secure-software-delivery"
+    assert [step.agent for step in plan.steps] == [
+        "software-architect",
+        "backend-engineer",
+        "qa-engineer",
+        "security-architect",
+        "release-manager",
+    ]
+    assert plan.steps[-1].depends_on == ("quality-gate", "security-review")
