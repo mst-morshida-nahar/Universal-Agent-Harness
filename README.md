@@ -91,3 +91,22 @@ python -m pytest
 
 ## Security limits
 The tool registry is an explicit allow-list, not an OS sandbox. Do not expose unrestricted shell, filesystem, network, or production deployment tools to untrusted agents. External side effects, secret access, and production changes must be gated by human approval before production use.
+
+
+### Workflow recovery
+
+Workflow state is checkpointed in the same SQLite database as the message fabric.
+Each completed step stores its agent, task, output, and attempt count. To resume
+after a process restart, pass the original `correlation_id` and set
+`resume=True`; the supplied objective and serialized workflow must match the
+saved checkpoint. Completed steps are skipped and their saved outputs are
+restored as downstream context.
+
+`max_retries` bounds retries after the first attempt (default 1). Only
+`TimeoutError`, `ConnectionError`, and `OSError` are retried, using bounded
+exponential delay from `retry_delay`. Each model call is bounded by
+`step_timeout` (default 60 seconds); pass `None` to disable it. These are
+at-least-once execution semantics: if a process stops after an external side
+effect but before the success checkpoint is written, a resumed step may run
+again. Side-effecting tools therefore still require idempotency and human
+approval. A distributed multi-host checkpoint store is not included.
