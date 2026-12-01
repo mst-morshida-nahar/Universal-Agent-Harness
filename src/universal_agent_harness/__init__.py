@@ -1,7 +1,7 @@
 """Public package interface for Universal Agent Harness."""
 from .agent_fabric import AgentMessage, PersistentMessageBus
 from .agent_registry import AgentCatalogError, AgentIdentity, UniversalAgentRegistry
-from .agents import AgentCatalog, AgentNotFound, AgentProfile, AgentService, create_groq_agent_service, default_agent_catalog
+from .agents import AgentCatalog, AgentNotFound, AgentProfile, AgentService, create_groq_agent_service, create_groq_universal_agent_service, default_agent_catalog, specialist_agent_catalog
 from .gateway import ModelGateway, ModelRoute, ModelRouteNotFound
 from .groq_provider import GroqProvider, MissingProviderCredentials, ProviderSDKMissing
 from .orchestrator import AgentOrchestrator, WorkflowPlan, WorkflowResult, WorkflowStep, WorkflowStepResult
@@ -13,5 +13,5 @@ __all__ = [
  "ModelRouteNotFound","PersistentMessageBus","ProviderNotFound","ProviderRegistry","ProviderSDKMissing",
  "RuntimeErrorBase","ToolCall","ToolNotFound","ToolRegistry","UniversalAgentRegistry",
  "WorkflowPlan","WorkflowResult","WorkflowStep","WorkflowStepResult",
- "create_groq_agent_service","default_agent_catalog",
+ "create_groq_agent_service","create_groq_universal_agent_service","default_agent_catalog","specialist_agent_catalog",
 ]
