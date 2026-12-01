@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import asyncio
+import json
 import uuid
 from dataclasses import dataclass
 
@@ -41,6 +42,90 @@ class WorkflowResult:
         return "\\n\\n".join(
             f"[{step.step_id} / {step.agent}]\\n{step.content}" for step in self.steps
         )
+
+
+class DynamicWorkflowPlanner:
+    """Turns a goal into a bounded, validated DAG using the registered planner role.
+
+    Planning never executes the proposed steps. Callers must explicitly pass the
+    returned WorkflowPlan to AgentOrchestrator.run after any required approval.
+    """
+
+    def __init__(self, *, agent_service: AgentService) -> None:
+        self.agent_service = agent_service
+
+    async def create_plan(
+        self,
+        objective: str,
+        *,
+        max_plan_steps: int = 12,
+        max_model_steps: int = 8,
+    ) -> WorkflowPlan:
+        if not objective.strip():
+            raise ValueError("objective cannot be empty")
+        if max_plan_steps < 1:
+            raise ValueError("max_plan_steps must be at least 1")
+        if max_model_steps < 1:
+            raise ValueError("max_model_steps must be at least 1")
+
+        prompt = (
+            "Create a minimal dependency-aware workflow for the objective below. "
+            "Return ONLY one JSON object with this exact shape: "
+            '{"name":"short-name","steps":[{"id":"stable-step-id",'
+            '"agent":"registered-agent-slug","task":"specific deliverable",'
+            '"depends_on":["prior-step-id"]}]}. '
+            f"Use no more than {max_plan_steps} steps. Dependencies must refer "
+            "only to earlier logical prerequisites. Use only agents in the "
+            "registered agent list. Do not include markdown fences or commentary.\n"
+            f"Registered agents: {', '.join(self.agent_service.catalog.names())}\n"
+            f"Objective: {objective}"
+        )
+        response = await self.agent_service.run(
+            "planner", prompt, max_steps=max_model_steps
+        )
+        try:
+            payload = json.loads(response.content)
+        except (TypeError, json.JSONDecodeError) as exc:
+            raise ValueError("planner must return a valid JSON workflow object") from exc
+
+        if not isinstance(payload, dict) or set(payload) != {"name", "steps"}:
+            raise ValueError("planner output must contain exactly name and steps")
+        if not isinstance(payload["name"], str) or not payload["name"].strip():
+            raise ValueError("planner workflow name cannot be empty")
+        raw_steps = payload["steps"]
+        if not isinstance(raw_steps, list) or not raw_steps:
+            raise ValueError("planner must return at least one workflow step")
+        if len(raw_steps) > max_plan_steps:
+            raise ValueError(f"planner exceeded step limit of {max_plan_steps}")
+
+        registered_agents = set(self.agent_service.catalog.names())
+        steps: list[WorkflowStep] = []
+        for index, raw in enumerate(raw_steps):
+            if not isinstance(raw, dict) or set(raw) != {
+                "id", "agent", "task", "depends_on"
+            }:
+                raise ValueError(f"planner step {index} has an invalid shape")
+            step_id, agent, task, dependencies = (
+                raw["id"], raw["agent"], raw["task"], raw["depends_on"]
+            )
+            if not all(isinstance(value, str) and value.strip()
+                       for value in (step_id, agent, task)):
+                raise ValueError(f"planner step {index} requires id, agent, and task")
+            if agent not in registered_agents:
+                raise ValueError(f"unregistered agent: {agent}")
+            if (not isinstance(dependencies, list)
+                    or any(not isinstance(item, str) for item in dependencies)):
+                raise ValueError(f"planner step {index} dependencies must be string IDs")
+            steps.append(WorkflowStep(
+                id=step_id,
+                agent=agent,
+                task=task,
+                depends_on=tuple(dependencies),
+            ))
+
+        plan = WorkflowPlan(name=payload["name"].strip(), steps=tuple(steps))
+        AgentOrchestrator._execution_layers(plan)
+        return plan
 
 
 class AgentOrchestrator:
