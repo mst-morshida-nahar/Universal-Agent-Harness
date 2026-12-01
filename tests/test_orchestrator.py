@@ -95,3 +95,76 @@ def test_secure_software_delivery_template_uses_distinct_specialists():
         "release-manager",
     ]
     assert plan.steps[-1].depends_on == ("quality-gate", "security-review")
+
+
+def test_orchestrator_runs_independent_steps_in_parallel_and_joins_results(tmp_path):
+    class ParallelRecordingService(RecordingAgentService):
+        def __init__(self):
+            super().__init__()
+            self.active = 0
+            self.max_active = 0
+            self.both_started = asyncio.Event()
+
+        async def run(self, name, task, *, max_steps=8):
+            self.active += 1
+            self.max_active = max(self.max_active, self.active)
+            self.calls.append((name, task))
+            if name in {"qa", "security"}:
+                if self.active == 2:
+                    self.both_started.set()
+                await asyncio.wait_for(self.both_started.wait(), timeout=1)
+                await asyncio.sleep(0)
+            from universal_agent_harness.runtime import AgentResult, Message
+            self.active -= 1
+            return AgentResult(content=f"{name} completed", messages=(Message(role="assistant", content=f"{name} completed"),), steps=1)
+
+    service = ParallelRecordingService()
+    bus = PersistentMessageBus(tmp_path / "parallel.sqlite3")
+    orchestrator = AgentOrchestrator(agent_service=service, message_bus=bus)
+    plan = WorkflowPlan(
+        name="parallel-review",
+        steps=(
+            WorkflowStep(id="implement", agent="coder", task="Implement"),
+            WorkflowStep(id="qa", agent="qa", task="Test", depends_on=("implement",)),
+            WorkflowStep(id="security", agent="security", task="Review security", depends_on=("implement",)),
+            WorkflowStep(id="release", agent="release", task="Release decision", depends_on=("qa", "security")),
+        ),
+    )
+
+    result = asyncio.run(orchestrator.run(plan, objective="Ship safely", max_concurrency=2))
+
+    assert service.max_active == 2
+    assert [item.step_id for item in result.steps] == ["implement", "qa", "security", "release"]
+    release_task = next(task for name, task in service.calls if name == "release")
+    assert "qa completed" in release_task
+    assert "security completed" in release_task
+
+
+def test_orchestrator_enforces_concurrency_limit(tmp_path):
+    class LimitedService(RecordingAgentService):
+        def __init__(self):
+            super().__init__()
+            self.active = 0
+            self.max_active = 0
+
+        async def run(self, name, task, *, max_steps=8):
+            self.active += 1
+            self.max_active = max(self.max_active, self.active)
+            await asyncio.sleep(0)
+            from universal_agent_harness.runtime import AgentResult, Message
+            self.active -= 1
+            return AgentResult(content=name, messages=(Message(role="assistant", content=name),), steps=1)
+
+    service = LimitedService()
+    orchestrator = AgentOrchestrator(
+        agent_service=service,
+        message_bus=PersistentMessageBus(tmp_path / "limit.sqlite3"),
+    )
+    plan = WorkflowPlan(
+        name="bounded",
+        steps=tuple(WorkflowStep(id=f"s{i}", agent=f"a{i}", task="work") for i in range(5)),
+    )
+
+    asyncio.run(orchestrator.run(plan, objective="Bound parallelism", max_concurrency=2))
+
+    assert service.max_active <= 2
