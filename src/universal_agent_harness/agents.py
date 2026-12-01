@@ -133,3 +133,57 @@ def create_groq_agent_service(
         model=model or os.environ.get("GROQ_MODEL", "llama-3.3-70b-versatile"),
     )
     return AgentService(gateway=gateway, catalog=default_agent_catalog(route=route))
+
+
+def specialist_agent_catalog(*, registry=None, route: str = "groq-default") -> AgentCatalog:
+    """Build runnable role prompts for every specialist in the canonical catalog."""
+    if registry is None:
+        from .agent_registry import UniversalAgentRegistry
+
+        registry = UniversalAgentRegistry.load()
+
+    profiles = []
+    for identity in registry.all():
+        specialist_skills = ", ".join(identity.specialist_skills)
+        shared_skills = ", ".join(identity.core_skills)
+        profiles.append(
+            AgentProfile(
+                name=identity.slug,
+                description=identity.mission,
+                route=route,
+                system_prompt=(
+                    f"You are {identity.name}, specialist agent {identity.agent_id}. "
+                    f"Your exclusive domain is {identity.domain}. Mission: {identity.mission} "
+                    f"Specialist skills: {specialist_skills}. Shared capabilities: "
+                    f"{shared_skills}. You are not a general-purpose duplicate of another "
+                    "agent: stay within your assigned domain, state when a task belongs "
+                    "to another specialist, and delegate through the approved communication "
+                    "fabric when available. Apply expert coding, secure implementation, "
+                    "testing, code review, skill creation, and plugin creation where relevant. "
+                    "Never claim execution without evidence. Use only explicitly allow-listed "
+                    "tools; require human approval for external side effects, secrets access, "
+                    "and production changes."
+                ),
+            )
+        )
+    return AgentCatalog(profiles)
+
+
+def create_groq_universal_agent_service(
+    *, tools: ToolRegistry | None = None, model: str | None = None,
+    route: str = "groq-default", registry=None,
+) -> AgentService:
+    """Build a Groq-backed service exposing all 100 catalog specialists."""
+    providers = ProviderRegistry()
+    providers.register("groq", GroqProvider.from_environment())
+    runtime = AgentRuntime(providers=providers, tools=tools or ToolRegistry())
+    gateway = ModelGateway(runtime=runtime)
+    gateway.register_route(
+        route,
+        provider="groq",
+        model=model or os.environ.get("GROQ_MODEL", "llama-3.3-70b-versatile"),
+    )
+    return AgentService(
+        gateway=gateway,
+        catalog=specialist_agent_catalog(registry=registry, route=route),
+    )
