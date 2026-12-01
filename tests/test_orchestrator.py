@@ -1,0 +1,81 @@
+from __future__ import annotations
+
+import asyncio
+
+import pytest
+
+from universal_agent_harness.agent_fabric import PersistentMessageBus
+from universal_agent_harness.orchestrator import (
+    AgentOrchestrator,
+    WorkflowPlan,
+    WorkflowStep,
+)
+
+
+class RecordingAgentService:
+    def __init__(self):
+        self.calls = []
+
+    async def run(self, name, task, *, max_steps=8):
+        from universal_agent_harness.runtime import AgentResult, Message
+
+        self.calls.append((name, task))
+        return AgentResult(content=f"{name} completed", messages=(Message(role="assistant", content=f"{name} completed"),), steps=1)
+
+
+def test_orchestrator_runs_dependencies_and_records_correlated_handoffs(tmp_path):
+    service = RecordingAgentService()
+    bus = PersistentMessageBus(tmp_path / "fabric.sqlite3")
+    orchestrator = AgentOrchestrator(agent_service=service, message_bus=bus)
+    plan = WorkflowPlan(
+        name="build-and-review",
+        steps=(
+            WorkflowStep(id="design", agent="planner", task="Plan the change"),
+            WorkflowStep(id="implement", agent="coder", task="Implement it", depends_on=("design",)),
+            WorkflowStep(id="verify", agent="reviewer", task="Review it", depends_on=("implement",)),
+        ),
+    )
+
+    result = asyncio.run(orchestrator.run(plan, objective="Build a secure API"))
+
+    assert [step.step_id for step in result.steps] == ["design", "implement", "verify"]
+    assert [call[0] for call in service.calls] == ["planner", "coder", "reviewer"]
+    assert "planner completed" in service.calls[1][1]
+    assert "coder completed" in service.calls[2][1]
+    history = bus.history(result.correlation_id)
+    assert [message.kind for message in history] == ["task", "result"] * 3
+    assert all(message.correlation_id == result.correlation_id for message in history)
+
+
+def test_orchestrator_rejects_cycles_before_running_agents(tmp_path):
+    service = RecordingAgentService()
+    orchestrator = AgentOrchestrator(
+        agent_service=service,
+        message_bus=PersistentMessageBus(tmp_path / "fabric.sqlite3"),
+    )
+    plan = WorkflowPlan(
+        name="cyclic",
+        steps=(
+            WorkflowStep(id="a", agent="planner", task="A", depends_on=("b",)),
+            WorkflowStep(id="b", agent="coder", task="B", depends_on=("a",)),
+        ),
+    )
+
+    with pytest.raises(ValueError, match="cycle"):
+        asyncio.run(orchestrator.run(plan, objective="Never execute this"))
+
+    assert service.calls == []
+
+
+def test_orchestrator_rejects_unknown_dependency(tmp_path):
+    orchestrator = AgentOrchestrator(
+        agent_service=RecordingAgentService(),
+        message_bus=PersistentMessageBus(tmp_path / "fabric.sqlite3"),
+    )
+    plan = WorkflowPlan(
+        name="invalid",
+        steps=(WorkflowStep(id="a", agent="planner", task="A", depends_on=("missing",)),),
+    )
+
+    with pytest.raises(ValueError, match="unknown dependency"):
+        asyncio.run(orchestrator.run(plan, objective="Validate the plan"))
