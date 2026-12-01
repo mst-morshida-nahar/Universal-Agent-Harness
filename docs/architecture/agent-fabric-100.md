@@ -35,3 +35,17 @@ The initial reference workflow is `secure_software_delivery_workflow()`: softwar
 - Model-initiated tool schemas and constrained tool execution are not yet connected to the provider adapter.
 - SQLite is a single-host mailbox, not a distributed broker.
 \n\n## Bounded parallel execution\n\nThe orchestrator derives topological dependency layers before executing any model calls. Independent steps in the same layer are run with `asyncio.gather`, in batches bounded by `max_concurrency` (default 4). The next layer starts only after the current batch succeeds. If one step fails, the current batch is allowed to settle, the first error is raised, and dependent downstream layers are not started. Results are stored in the original plan order within each layer for deterministic output.\n
+
+## Workflow checkpoint, retry, and resume
+
+The orchestrator persists workflow identity and each step's status/output in
+SQLite. A resume request must provide the original correlation ID and exactly
+match the workflow graph and objective; completed steps are restored and
+skipped. Failed or interrupted steps are eligible to run again. Execution is
+at-least-once across a crash between an external side effect and checkpoint
+commit, so side-effecting operations must be idempotent and approval-gated.
+
+Transient `TimeoutError`, `ConnectionError`, and `OSError` failures may be
+retried up to `max_retries` additional attempts with exponential delay.
+Agent calls have a configurable timeout (60 seconds by default). This does not
+provide distributed leases, multi-host coordination, or exactly-once execution.
