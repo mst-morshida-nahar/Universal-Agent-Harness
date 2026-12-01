@@ -48,6 +48,17 @@ class PersistentMessageBus:
    db.execute("UPDATE agent_messages SET status='claimed',claimed_by=? WHERE message_id=? AND status='pending'",(worker_id,row["message_id"]))
    claimed=db.execute("SELECT * FROM agent_messages WHERE message_id=?",(row["message_id"],)).fetchone(); db.commit()
   return self._convert(claimed)
+ def claim_message(self,message_id:str,*,worker_id:str):
+  """Atomically claim one exact pending message without consuming older work."""
+  if not worker_id.strip(): raise ValueError("worker_id is required")
+  with self._db() as db:
+   db.execute("BEGIN IMMEDIATE")
+   result=db.execute("UPDATE agent_messages SET status='claimed',claimed_by=? WHERE message_id=? AND status='pending'",(worker_id,message_id))
+   if result.rowcount!=1:
+    db.commit(); return None
+   row=db.execute("SELECT * FROM agent_messages WHERE message_id=?",(message_id,)).fetchone()
+   db.commit()
+  return self._convert(row)
  def acknowledge(self,message_id:str,*,worker_id:str):
   with self._db() as db:
    result=db.execute("UPDATE agent_messages SET status='acknowledged',acknowledged_at=? WHERE message_id=? AND status='claimed' AND claimed_by=?",(datetime.now(timezone.utc).isoformat(),message_id,worker_id))
