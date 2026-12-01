@@ -17,3 +17,20 @@ Every agent has a unique stable ID, domain slug, and specialist skill bundle. SH
 
 ## Boundaries
 This milestone defines agent profiles and a durable message store; it does not create 100 independent model instances, autonomous background workers, unrestricted tool access, or an operating-system sandbox. SQLite is single-host persistence, not a distributed broker. Actual execution requires a configured model provider and explicit tools. External side effects, secrets access and production changes need human approval.
+
+## Multi-agent orchestrator
+
+`AgentOrchestrator` accepts a `WorkflowPlan` DAG. It validates unique step IDs, required fields, known dependencies and cycles before invoking any agent. It then dispatches each step to the named profile, injects direct dependency results into the downstream task, and records task/result messages under one correlation ID. Each task is claimed by exact message ID to avoid consuming older mailbox entries. Agent exceptions create a failure event and stop downstream execution.
+
+`specialist_agent_catalog()` converts the canonical 100 profiles into runtime `AgentProfile` entries. `create_groq_universal_agent_service()` wires all 100 profiles to the configured Groq model route. The model/provider is shared; role identity, mission and skill prompts differ.
+
+The initial reference workflow is `secure_software_delivery_workflow()`: software architect → backend engineer → QA and security review → release manager. The two review branches are currently executed sequentially even though their dependencies are independent.
+
+## Current milestone limits
+
+- Workflow plans are supplied explicitly; dynamic planner-generated plans are not yet validated or executed.
+- The orchestrator runs one step at a time; no parallel branch execution, retries, timeout policy, or resumable workflow checkpoint exists yet.
+- Message history persists in local SQLite, but the workflow execution state is not yet recoverable automatically after a process crash.
+- Agents share one configured model route; this does not instantiate 100 independent model processes.
+- Model-initiated tool schemas and constrained tool execution are not yet connected to the provider adapter.
+- SQLite is a single-host mailbox, not a distributed broker.
