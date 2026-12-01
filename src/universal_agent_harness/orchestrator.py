@@ -1,6 +1,7 @@
-"""Deterministic DAG orchestration for specialist agents."""
+"""Dependency-aware orchestration for specialist agents."""
 from __future__ import annotations
 
+import asyncio
 import uuid
 from dataclasses import dataclass
 
@@ -37,13 +38,13 @@ class WorkflowResult:
 
     @property
     def content(self) -> str:
-        return "\n\n".join(
-            f"[{step.step_id} / {step.agent}]\n{step.content}" for step in self.steps
+        return "\\n\\n".join(
+            f"[{step.step_id} / {step.agent}]\\n{step.content}" for step in self.steps
         )
 
 
 class AgentOrchestrator:
-    """Executes a validated dependency graph and records every handoff."""
+    """Executes validated DAG layers with bounded parallelism and durable handoffs."""
 
     def __init__(
         self,
@@ -59,7 +60,7 @@ class AgentOrchestrator:
         self.worker_id = worker_id
 
     @staticmethod
-    def _execution_order(plan: WorkflowPlan) -> tuple[WorkflowStep, ...]:
+    def _execution_layers(plan: WorkflowPlan) -> tuple[tuple[WorkflowStep, ...], ...]:
         if not plan.name.strip():
             raise ValueError("workflow name cannot be empty")
         if not plan.steps:
@@ -70,6 +71,8 @@ class AgentOrchestrator:
                 raise ValueError("step id, agent, and task are required")
             if step.id in by_id:
                 raise ValueError(f"duplicate step id: {step.id}")
+            if len(set(step.depends_on)) != len(step.depends_on):
+                raise ValueError(f"duplicate dependency in step {step.id!r}")
             by_id[step.id] = step
         for step in plan.steps:
             for dependency in step.depends_on:
@@ -81,20 +84,99 @@ class AgentOrchestrator:
                     raise ValueError(f"cycle detected at step {step.id!r}")
 
         pending = {step.id: set(step.depends_on) for step in plan.steps}
-        ordered: list[WorkflowStep] = []
+        layers: list[tuple[WorkflowStep, ...]] = []
         while pending:
-            ready = [
-                step.id for step in plan.steps
+            ready = tuple(
+                by_id[step.id]
+                for step in plan.steps
                 if step.id in pending and not pending[step.id]
-            ]
+            )
             if not ready:
                 raise ValueError("cycle detected in workflow dependencies")
-            for step_id in ready:
-                ordered.append(by_id[step_id])
-                del pending[step_id]
+            layers.append(ready)
+            for step in ready:
+                del pending[step.id]
                 for dependencies in pending.values():
-                    dependencies.discard(step_id)
-        return tuple(ordered)
+                    dependencies.discard(step.id)
+        return tuple(layers)
+
+    @staticmethod
+    def _execution_order(plan: WorkflowPlan) -> tuple[WorkflowStep, ...]:
+        return tuple(step for layer in AgentOrchestrator._execution_layers(plan) for step in layer)
+
+    async def _run_step(
+        self,
+        *,
+        plan: WorkflowPlan,
+        step: WorkflowStep,
+        objective: str,
+        correlation_id: str,
+        completed: dict[str, WorkflowStepResult],
+        max_steps: int,
+    ) -> WorkflowStepResult:
+        upstream = [completed[dependency] for dependency in step.depends_on]
+        context = "\\n\\n".join(
+            f"Dependency {item.step_id} ({item.agent}) result:\\n{item.content}"
+            for item in upstream
+        )
+        task = (
+            f"Workflow: {plan.name}\\nObjective: {objective}\\n"
+            f"Your step: {step.task}\\n"
+            "Acceptance: complete only this specialist step; report evidence, "
+            f"assumptions and remaining risks.\\n{context}"
+        )
+        task_message = self.message_bus.send(
+            sender=self.worker_id,
+            recipient=step.agent,
+            kind="task",
+            payload={"workflow": plan.name, "step_id": step.id, "task": task},
+            correlation_id=correlation_id,
+        )
+        claimed = self.message_bus.claim_message(
+            task_message.message_id, worker_id=self.worker_id
+        )
+        if claimed is None:
+            raise RuntimeError(f"could not claim workflow task: {step.id}")
+        try:
+            agent_result = await self.agent_service.run(
+                step.agent, task, max_steps=max_steps
+            )
+        except Exception as exc:
+            self.message_bus.send(
+                sender=step.agent,
+                recipient=self.worker_id,
+                kind="event",
+                payload={
+                    "workflow": plan.name,
+                    "step_id": step.id,
+                    "status": "failed",
+                    "error_type": type(exc).__name__,
+                },
+                correlation_id=correlation_id,
+            )
+            self.message_bus.acknowledge(claimed.message_id, worker_id=self.worker_id)
+            raise
+
+        result = WorkflowStepResult(
+            step_id=step.id, agent=step.agent, content=agent_result.content
+        )
+        self.message_bus.send(
+            sender=step.agent,
+            recipient=self.worker_id,
+            kind="result",
+            payload={
+                "workflow": plan.name,
+                "step_id": step.id,
+                "content": agent_result.content,
+                "model_steps": agent_result.steps,
+            },
+            correlation_id=correlation_id,
+        )
+        if not self.message_bus.acknowledge(
+            claimed.message_id, worker_id=self.worker_id
+        ):
+            raise RuntimeError(f"could not acknowledge workflow task: {step.id}")
+        return result
 
     async def run(
         self,
@@ -102,83 +184,44 @@ class AgentOrchestrator:
         *,
         objective: str,
         max_steps: int = 8,
+        max_concurrency: int = 4,
     ) -> WorkflowResult:
         if not objective.strip():
             raise ValueError("objective cannot be empty")
-        order = self._execution_order(plan)
+        if max_steps < 1:
+            raise ValueError("max_steps must be at least 1")
+        if max_concurrency < 1:
+            raise ValueError("max_concurrency must be at least 1")
+
+        layers = self._execution_layers(plan)
         correlation_id = str(uuid.uuid4())
         completed: dict[str, WorkflowStepResult] = {}
         results: list[WorkflowStepResult] = []
 
-        for step in order:
-            upstream = [
-                completed[dependency]
-                for dependency in step.depends_on
-            ]
-            context = "\n\n".join(
-                f"Dependency {item.step_id} ({item.agent}) result:\n{item.content}"
-                for item in upstream
-            )
-            task = (
-                f"Workflow: {plan.name}\nObjective: {objective}\n"
-                f"Your step: {step.task}\n"
-                f"Acceptance: complete only this specialist step; report evidence, "
-                f"assumptions and remaining risks.\n{context}"
-            )
-            task_message = self.message_bus.send(
-                sender=self.worker_id,
-                recipient=step.agent,
-                kind="task",
-                payload={"workflow": plan.name, "step_id": step.id, "task": task},
-                correlation_id=correlation_id,
-            )
-            claimed = self.message_bus.claim_message(
-                task_message.message_id, worker_id=self.worker_id
-            )
-            if claimed is None:
-                raise RuntimeError(f"could not claim workflow task: {step.id}")
-            try:
-                agent_result = await self.agent_service.run(
-                    step.agent, task, max_steps=max_steps
+        for layer in layers:
+            for offset in range(0, len(layer), max_concurrency):
+                batch = layer[offset : offset + max_concurrency]
+                outcomes = await asyncio.gather(
+                    *(
+                        self._run_step(
+                            plan=plan,
+                            step=step,
+                            objective=objective,
+                            correlation_id=correlation_id,
+                            completed=completed,
+                            max_steps=max_steps,
+                        )
+                        for step in batch
+                    ),
+                    return_exceptions=True,
                 )
-            except Exception as exc:
-                self.message_bus.send(
-                    sender=step.agent,
-                    recipient=self.worker_id,
-                    kind="event",
-                    payload={
-                        "workflow": plan.name,
-                        "step_id": step.id,
-                        "status": "failed",
-                        "error_type": type(exc).__name__,
-                    },
-                    correlation_id=correlation_id,
-                )
-                self.message_bus.acknowledge(
-                    claimed.message_id, worker_id=self.worker_id
-                )
-                raise
-            step_result = WorkflowStepResult(
-                step_id=step.id, agent=step.agent, content=agent_result.content
-            )
-            self.message_bus.send(
-                sender=step.agent,
-                recipient=self.worker_id,
-                kind="result",
-                payload={
-                    "workflow": plan.name,
-                    "step_id": step.id,
-                    "content": agent_result.content,
-                    "model_steps": agent_result.steps,
-                },
-                correlation_id=correlation_id,
-            )
-            if not self.message_bus.acknowledge(
-                claimed.message_id, worker_id=self.worker_id
-            ):
-                raise RuntimeError(f"could not acknowledge workflow task: {step.id}")
-            completed[step.id] = step_result
-            results.append(step_result)
+                errors = [item for item in outcomes if isinstance(item, BaseException)]
+                if errors:
+                    raise errors[0]
+                for result in outcomes:
+                    assert isinstance(result, WorkflowStepResult)
+                    completed[result.step_id] = result
+                    results.append(result)
 
         return WorkflowResult(
             workflow=plan.name,
