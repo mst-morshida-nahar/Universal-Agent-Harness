@@ -1,6 +1,7 @@
 from __future__ import annotations
 import json
 from pathlib import Path
+from universal_agent_harness.agent_fabric import PersistentMessageBus
 ROOT = Path(__file__).resolve().parents[1]
 def test_agent_catalog_exposes_100_distinct_specialists_with_shared_capabilities():
     path = ROOT / "agents" / "catalog.json"
