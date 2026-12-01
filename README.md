@@ -29,7 +29,7 @@ Message states are `pending → claimed → acknowledged`. Claims are transactio
 
 ## Multi-agent orchestration
 
-The orchestrator executes a validated dependency graph, passes dependency results to downstream specialists, and records task/result/event messages under one correlation ID. It claims the exact message it dispatched, so older mailbox work is not accidentally consumed.
+The orchestrator executes a validated dependency graph in dependency layers. Independent steps in a layer run concurrently, bounded by `max_concurrency` (default 4); downstream layers wait for all required upstream results. It passes dependency results to downstream specialists and records task/result/event messages under one correlation ID. It claims the exact message it dispatched, so older mailbox work is not accidentally consumed.
 
 ```python
 import asyncio
@@ -48,13 +48,13 @@ orchestrator = AgentOrchestrator(
 result = asyncio.run(
     orchestrator.run(
         secure_software_delivery_workflow(),
-        objective="Build a secure, tested API endpoint",
+        objective="Build a secure, tested API endpoint",\n        max_concurrency=4,
     )
 )
 print(result.content)
 ```
 
-The universal service exposes all 100 catalog agents as distinct role profiles on a configurable model route. They are specialist prompts sharing the configured model/provider, not 100 separately trained models. The included workflow is sequential where dependencies require it; independent DAG branches are currently executed sequentially, not concurrently. Groq calls require a valid local `GROQ_API_KEY` environment variable. Never paste keys into chat or commit them.
+The universal service exposes all 100 catalog agents as distinct role profiles on a configurable model route. They are specialist prompts sharing the configured model/provider, not 100 separately trained models. The included workflow runs QA and security review concurrently after implementation, then joins both results for the release manager. Groq calls require a valid local `GROQ_API_KEY` environment variable. Never paste keys into chat or commit them.
 
 The orchestrator records coordination and model outputs; it does not itself grant filesystem, shell, browser, or deployment permissions. Model tool-calling schemas and secure execution sandboxes remain separate implementation work. Human approval is required for external side effects, secrets access, and production changes.
 
