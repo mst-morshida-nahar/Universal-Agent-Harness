@@ -34,3 +34,4 @@ The initial reference workflow is `secure_software_delivery_workflow()`: softwar
 - Agents share one configured model route; this does not instantiate 100 independent model processes.
 - Model-initiated tool schemas and constrained tool execution are not yet connected to the provider adapter.
 - SQLite is a single-host mailbox, not a distributed broker.
+\n\n## Bounded parallel execution\n\nThe orchestrator derives topological dependency layers before executing any model calls. Independent steps in the same layer are run with `asyncio.gather`, in batches bounded by `max_concurrency` (default 4). The next layer starts only after the current batch succeeds. If one step fails, the current batch is allowed to settle, the first error is raised, and dependent downstream layers are not started. Results are stored in the original plan order within each layer for deterministic output.\n
