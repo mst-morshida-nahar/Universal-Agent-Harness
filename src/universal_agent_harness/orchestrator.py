@@ -51,8 +51,17 @@ class DynamicWorkflowPlanner:
     returned WorkflowPlan to AgentOrchestrator.run after any required approval.
     """
 
-    def __init__(self, *, agent_service: AgentService) -> None:
+    def __init__(
+        self, *, agent_service: AgentService, planner_agent: str | None = None
+    ) -> None:
         self.agent_service = agent_service
+        registered = set(agent_service.catalog.names())
+        selected = planner_agent or (
+            "planner" if "planner" in registered else "software-architect"
+        )
+        if selected not in registered:
+            raise ValueError(f"planner agent is not registered: {selected}")
+        self.planner_agent = selected
 
     async def create_plan(
         self,
@@ -81,7 +90,7 @@ class DynamicWorkflowPlanner:
             f"Objective: {objective}"
         )
         response = await self.agent_service.run(
-            "planner", prompt, max_steps=max_model_steps
+            self.planner_agent, prompt, max_steps=max_model_steps
         )
         try:
             payload = json.loads(response.content)
