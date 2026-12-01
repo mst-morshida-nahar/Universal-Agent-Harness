@@ -168,3 +168,84 @@ def test_orchestrator_enforces_concurrency_limit(tmp_path):
     asyncio.run(orchestrator.run(plan, objective="Bound parallelism", max_concurrency=2))
 
     assert service.max_active <= 2
+
+
+def test_dynamic_planner_builds_validated_plan_from_structured_agent_output(tmp_path):
+    from universal_agent_harness.orchestrator import DynamicWorkflowPlanner
+    from universal_agent_harness.runtime import AgentResult, Message
+
+    class PlannerService:
+        class Catalog:
+            def names(self):
+                return ("coder", "planner", "reviewer")
+
+        catalog = Catalog()
+
+        async def run(self, name, task, *, max_steps=8):
+            payload = {
+                "name": "generated-delivery",
+                "steps": [
+                    {"id": "design", "agent": "planner", "task": "Design the change", "depends_on": []},
+                    {"id": "build", "agent": "coder", "task": "Implement the design", "depends_on": ["design"]},
+                    {"id": "review", "agent": "reviewer", "task": "Review implementation", "depends_on": ["build"]},
+                ],
+            }
+            import json
+            content = json.dumps(payload)
+            return AgentResult(content=content, messages=(Message(role="assistant", content=content),), steps=1)
+
+    planner = DynamicWorkflowPlanner(agent_service=PlannerService())
+    plan = asyncio.run(planner.create_plan("Build a secure service", max_plan_steps=4))
+
+    assert plan.name == "generated-delivery"
+    assert [step.id for step in plan.steps] == ["design", "build", "review"]
+    assert plan.steps[-1].depends_on == ("build",)
+
+
+def test_dynamic_planner_rejects_unregistered_agent_before_execution():
+    from universal_agent_harness.orchestrator import DynamicWorkflowPlanner
+    from universal_agent_harness.runtime import AgentResult, Message
+    import json
+
+    class PlannerService:
+        class Catalog:
+            def names(self):
+                return ("planner", "coder")
+
+        catalog = Catalog()
+
+        async def run(self, name, task, *, max_steps=8):
+            content = json.dumps({"name": "unsafe", "steps": [
+                {"id": "x", "agent": "shell-admin", "task": "Run arbitrary shell", "depends_on": []}
+            ]})
+            return AgentResult(content=content, messages=(Message(role="assistant", content=content),), steps=1)
+
+    planner = DynamicWorkflowPlanner(agent_service=PlannerService())
+    with pytest.raises(ValueError, match="unregistered agent"):
+        asyncio.run(planner.create_plan("Do work"))
+
+
+def test_dynamic_planner_rejects_cycles_and_step_limit():
+    from universal_agent_harness.orchestrator import DynamicWorkflowPlanner
+    from universal_agent_harness.runtime import AgentResult, Message
+    import json
+
+    class PlannerService:
+        class Catalog:
+            def names(self):
+                return ("planner", "coder")
+
+        catalog = Catalog()
+
+        async def run(self, name, task, *, max_steps=8):
+            content = json.dumps({"name": "cyclic", "steps": [
+                {"id": "a", "agent": "planner", "task": "A", "depends_on": ["b"]},
+                {"id": "b", "agent": "coder", "task": "B", "depends_on": ["a"]}
+            ]})
+            return AgentResult(content=content, messages=(Message(role="assistant", content=content),), steps=1)
+
+    planner = DynamicWorkflowPlanner(agent_service=PlannerService())
+    with pytest.raises(ValueError, match="cycle"):
+        asyncio.run(planner.create_plan("Do work"))
+    with pytest.raises(ValueError, match="step limit"):
+        asyncio.run(planner.create_plan("Do work", max_plan_steps=1))
