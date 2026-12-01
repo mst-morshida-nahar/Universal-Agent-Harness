@@ -31,3 +31,15 @@ def test_claims_are_exclusive_and_acknowledgements_require_owner(tmp_path):
     assert bus.acknowledge(msg.message_id, worker_id="worker-2") is False
     assert bus.acknowledge(msg.message_id, worker_id="worker-1") is True
     assert bus.history(msg.correlation_id)[0].status == "acknowledged"
+
+
+def test_message_bus_can_claim_a_specific_message_without_stealing_older_work(tmp_path):
+    bus = PersistentMessageBus(tmp_path / "fabric.sqlite3")
+    older = bus.send(sender="planner", recipient="coder", kind="task", payload={"n": 1})
+    target = bus.send(sender="planner", recipient="coder", kind="task", payload={"n": 2})
+
+    claimed = bus.claim_message(target.message_id, worker_id="orchestrator")
+
+    assert claimed.message_id == target.message_id
+    assert bus.inbox("coder")[0].message_id == older.message_id
+    assert bus.acknowledge(target.message_id, worker_id="orchestrator")
