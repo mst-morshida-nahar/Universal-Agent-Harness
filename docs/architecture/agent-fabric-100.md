@@ -24,12 +24,12 @@ This milestone defines agent profiles and a durable message store; it does not c
 
 `specialist_agent_catalog()` converts the canonical 100 profiles into runtime `AgentProfile` entries. `create_groq_universal_agent_service()` wires all 100 profiles to the configured Groq model route. The model/provider is shared; role identity, mission and skill prompts differ.
 
-The initial reference workflow is `secure_software_delivery_workflow()`: software architect → backend engineer → QA and security review → release manager. The two review branches are currently executed sequentially even though their dependencies are independent.
+The initial reference workflow is `secure_software_delivery_workflow()`: software architect → backend engineer → QA and security review → release manager. The two review branches execute concurrently within the configured concurrency bound.
 
 ## Current milestone limits
 
-- Workflow plans are supplied explicitly; dynamic planner-generated plans are not yet validated or executed.
-- The orchestrator runs one step at a time; no parallel branch execution, retries, timeout policy, or resumable workflow checkpoint exists yet.
+- `DynamicWorkflowPlanner.create_plan()` asks the registered planner specialist for strict JSON, then validates exact schema, registered agent names, step bounds, dependencies and cycles before returning a `WorkflowPlan`. It only proposes a plan; it never executes it. The caller must explicitly pass the approved plan to `AgentOrchestrator.run()`.
+- Bounded parallel execution is available. Automatic retries, timeout policy, and resumable workflow checkpoints are not implemented yet.
 - Message history persists in local SQLite, but the workflow execution state is not yet recoverable automatically after a process crash.
 - Agents share one configured model route; this does not instantiate 100 independent model processes.
 - Model-initiated tool schemas and constrained tool execution are not yet connected to the provider adapter.
