@@ -249,3 +249,32 @@ def test_dynamic_planner_rejects_cycles_and_step_limit():
         asyncio.run(planner.create_plan("Do work"))
     with pytest.raises(ValueError, match="step limit"):
         asyncio.run(planner.create_plan("Do work", max_plan_steps=1))
+
+
+def test_dynamic_planner_falls_back_to_registered_software_architect():
+    from universal_agent_harness.orchestrator import DynamicWorkflowPlanner
+    from universal_agent_harness.runtime import AgentResult, Message
+    import json
+
+    class ArchitectOnlyService:
+        class Catalog:
+            def names(self):
+                return ("software-architect", "backend-engineer")
+
+        catalog = Catalog()
+
+        def __init__(self):
+            self.called_agent = None
+
+        async def run(self, name, task, *, max_steps=8):
+            self.called_agent = name
+            content = json.dumps({"name": "one-step", "steps": [
+                {"id": "design", "agent": "software-architect", "task": "Design", "depends_on": []}
+            ]})
+            return AgentResult(content=content, messages=(Message(role="assistant", content=content),), steps=1)
+
+    service = ArchitectOnlyService()
+    plan = asyncio.run(DynamicWorkflowPlanner(agent_service=service).create_plan("Design a system"))
+
+    assert service.called_agent == "software-architect"
+    assert plan.steps[0].agent == "software-architect"
