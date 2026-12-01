@@ -35,6 +35,7 @@ The orchestrator executes a validated dependency graph in dependency layers. Ind
 import asyncio
 from universal_agent_harness import (
     AgentOrchestrator,
+    DynamicWorkflowPlanner,
     PersistentMessageBus,
     create_groq_universal_agent_service,
     secure_software_delivery_workflow,
@@ -53,6 +54,27 @@ result = asyncio.run(
 )
 print(result.content)
 ```
+
+
+### Dynamic workflow planning
+
+```python
+planner = DynamicWorkflowPlanner(agent_service=agents)
+proposed = asyncio.run(
+    planner.create_plan(
+        "Build a secure, tested API endpoint",
+        max_plan_steps=8,
+    )
+)
+# Review/approve the proposed DAG before explicitly executing it.
+result = asyncio.run(
+    orchestrator.run(proposed, objective="Build a secure, tested API endpoint")
+)
+```
+
+The planner accepts strict JSON only, rejects unknown agent slugs, malformed steps,
+missing dependencies, cycles, and plans over the configured step limit. Planning
+and execution are separate calls: generating a plan never starts the proposed work.
 
 The universal service exposes all 100 catalog agents as distinct role profiles on a configurable model route. They are specialist prompts sharing the configured model/provider, not 100 separately trained models. The included workflow runs QA and security review concurrently after implementation, then joins both results for the release manager. Groq calls require a valid local `GROQ_API_KEY` environment variable. Never paste keys into chat or commit them.
 
