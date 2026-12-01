@@ -133,10 +133,10 @@ class AgentOrchestrator:
                 payload={"workflow": plan.name, "step_id": step.id, "task": task},
                 correlation_id=correlation_id,
             )
-            claimed = self.message_bus.claim_next(
-                step.agent, worker_id=self.worker_id
+            claimed = self.message_bus.claim_message(
+                task_message.message_id, worker_id=self.worker_id
             )
-            if claimed is None or claimed.message_id != task_message.message_id:
+            if claimed is None:
                 raise RuntimeError(f"could not claim workflow task: {step.id}")
             try:
                 agent_result = await self.agent_service.run(
