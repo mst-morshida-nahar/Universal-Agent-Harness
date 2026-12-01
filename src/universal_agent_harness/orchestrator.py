@@ -207,6 +207,7 @@ class AgentOrchestrator:
         correlation_id: str,
         completed: dict[str, WorkflowStepResult],
         max_steps: int,
+        step_timeout: float | None,
     ) -> WorkflowStepResult:
         upstream = [completed[dependency] for dependency in step.depends_on]
         context = "\\n\\n".join(
@@ -232,8 +233,10 @@ class AgentOrchestrator:
         if claimed is None:
             raise RuntimeError(f"could not claim workflow task: {step.id}")
         try:
-            agent_result = await self.agent_service.run(
-                step.agent, task, max_steps=max_steps
+            operation = self.agent_service.run(step.agent, task, max_steps=max_steps)
+            agent_result = (
+                await asyncio.wait_for(operation, timeout=step_timeout)
+                if step_timeout is not None else await operation
             )
         except Exception as exc:
             self.message_bus.send(
@@ -272,55 +275,124 @@ class AgentOrchestrator:
             raise RuntimeError(f"could not acknowledge workflow task: {step.id}")
         return result
 
+    async def _run_step_with_retry(
+        self, *, plan: WorkflowPlan, step: WorkflowStep, objective: str,
+        correlation_id: str, completed: dict[str, WorkflowStepResult],
+        max_steps: int, max_retries: int, retry_delay: float,
+        step_timeout: float | None, prior_attempts: int = 0,
+    ) -> WorkflowStepResult:
+        retryable = (TimeoutError, ConnectionError, OSError)
+        for attempt in range(max_retries + 1):
+            attempt_number = prior_attempts + attempt + 1
+            self.message_bus.save_workflow_step(
+                correlation_id=correlation_id, step_id=step.id, agent=step.agent,
+                task=step.task, status="running", attempts=attempt_number,
+            )
+            try:
+                result = await self._run_step(
+                    plan=plan, step=step, objective=objective,
+                    correlation_id=correlation_id, completed=completed,
+                    max_steps=max_steps, step_timeout=step_timeout,
+                )
+                self.message_bus.save_workflow_step(
+                    correlation_id=correlation_id, step_id=step.id, agent=step.agent,
+                    task=step.task, status="completed", content=result.content,
+                    attempts=attempt_number,
+                )
+                return result
+            except Exception as exc:
+                self.message_bus.save_workflow_step(
+                    correlation_id=correlation_id, step_id=step.id, agent=step.agent,
+                    task=step.task, status="failed", error_type=type(exc).__name__,
+                    attempts=attempt_number,
+                )
+                if not isinstance(exc, retryable) or attempt >= max_retries:
+                    raise
+                if retry_delay:
+                    await asyncio.sleep(retry_delay * (2 ** attempt))
+        raise RuntimeError(f"workflow step exhausted retries: {step.id}")
+
     async def run(
-        self,
-        plan: WorkflowPlan,
-        *,
-        objective: str,
-        max_steps: int = 8,
-        max_concurrency: int = 4,
+        self, plan: WorkflowPlan, *, objective: str, max_steps: int = 8,
+        max_concurrency: int = 4, correlation_id: str | None = None,
+        resume: bool = False, max_retries: int = 1, retry_delay: float = 0.25,
+        step_timeout: float | None = 60.0,
     ) -> WorkflowResult:
         if not objective.strip():
             raise ValueError("objective cannot be empty")
-        if max_steps < 1:
-            raise ValueError("max_steps must be at least 1")
-        if max_concurrency < 1:
-            raise ValueError("max_concurrency must be at least 1")
+        if max_steps < 1 or max_concurrency < 1:
+            raise ValueError("max_steps and max_concurrency must be at least 1")
+        if max_retries < 0 or retry_delay < 0:
+            raise ValueError("max_retries and retry_delay cannot be negative")
+        if step_timeout is not None and step_timeout <= 0:
+            raise ValueError("step_timeout must be positive or None")
 
         layers = self._execution_layers(plan)
-        correlation_id = str(uuid.uuid4())
+        correlation_id = correlation_id or str(uuid.uuid4())
+        plan_json = json.dumps({
+            "name": plan.name,
+            "steps": [
+                {"id": step.id, "agent": step.agent, "task": step.task,
+                 "depends_on": list(step.depends_on)}
+                for step in plan.steps
+            ],
+        }, sort_keys=True, separators=(",", ":"))
+        existing = self.message_bus.load_workflow(correlation_id)
+        if resume and existing is None:
+            raise ValueError("workflow checkpoint does not exist")
+        if existing is not None and not resume:
+            raise ValueError("workflow checkpoint already exists; use resume=True")
+        if resume:
+            if (existing["workflow"], existing["objective"], existing["plan_json"]) != (
+                plan.name, objective, plan_json
+            ):
+                raise ValueError("workflow checkpoint does not match the supplied plan and objective")
+        else:
+            self.message_bus.start_workflow(
+                correlation_id=correlation_id, workflow=plan.name,
+                objective=objective, plan_json=plan_json,
+            )
+
+        state = self.message_bus.load_workflow(correlation_id)
         completed: dict[str, WorkflowStepResult] = {}
-        results: list[WorkflowStepResult] = []
-
-        for layer in layers:
-            for offset in range(0, len(layer), max_concurrency):
-                batch = layer[offset : offset + max_concurrency]
-                outcomes = await asyncio.gather(
-                    *(
-                        self._run_step(
-                            plan=plan,
-                            step=step,
-                            objective=objective,
-                            correlation_id=correlation_id,
-                            completed=completed,
-                            max_steps=max_steps,
-                        )
-                        for step in batch
-                    ),
-                    return_exceptions=True,
+        for step in plan.steps:
+            saved = state["steps"].get(step.id)
+            if saved and saved["status"] == "completed":
+                if saved["agent"] != step.agent or saved["task"] != step.task:
+                    raise ValueError("workflow checkpoint step does not match the supplied plan")
+                completed[step.id] = WorkflowStepResult(
+                    step_id=step.id, agent=step.agent, content=saved["content"] or ""
                 )
-                errors = [item for item in outcomes if isinstance(item, BaseException)]
-                if errors:
-                    raise errors[0]
-                for result in outcomes:
-                    assert isinstance(result, WorkflowStepResult)
-                    completed[result.step_id] = result
-                    results.append(result)
-
+        try:
+            for layer in layers:
+                pending = tuple(step for step in layer if step.id not in completed)
+                for offset in range(0, len(pending), max_concurrency):
+                    batch = pending[offset : offset + max_concurrency]
+                    outcomes = await asyncio.gather(*(
+                        self._run_step_with_retry(
+                            plan=plan, step=step, objective=objective,
+                            correlation_id=correlation_id, completed=completed,
+                            max_steps=max_steps, max_retries=max_retries,
+                            retry_delay=retry_delay, step_timeout=step_timeout,
+                            prior_attempts=(
+                                state["steps"].get(step.id, {}).get("attempts", 0)
+                                if resume else 0
+                            ),
+                        ) for step in batch
+                    ), return_exceptions=True)
+                    errors = [item for item in outcomes if isinstance(item, BaseException)]
+                    if errors:
+                        raise errors[0]
+                    for result in outcomes:
+                        assert isinstance(result, WorkflowStepResult)
+                        completed[result.step_id] = result
+            results = [completed[step.id] for step in self._execution_order(plan)]
+        except BaseException:
+            self.message_bus.finish_workflow(correlation_id, status="failed")
+            raise
+        self.message_bus.finish_workflow(correlation_id, status="completed")
         return WorkflowResult(
-            workflow=plan.name,
-            correlation_id=correlation_id,
-            steps=tuple(results),
+            workflow=plan.name, correlation_id=correlation_id, steps=tuple(results)
         )
 
 
