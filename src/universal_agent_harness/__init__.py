@@ -4,7 +4,7 @@ from .agent_registry import AgentCatalogError, AgentIdentity, UniversalAgentRegi
 from .agents import AgentCatalog, AgentNotFound, AgentProfile, AgentService, create_groq_agent_service, create_groq_universal_agent_service, default_agent_catalog, specialist_agent_catalog
 from .gateway import ModelGateway, ModelRoute, ModelRouteNotFound
 from .groq_provider import GroqProvider, MissingProviderCredentials, ProviderSDKMissing
-from .orchestrator import AgentOrchestrator, WorkflowPlan, WorkflowResult, WorkflowStep, WorkflowStepResult
+from .orchestrator import AgentOrchestrator, WorkflowPlan, WorkflowResult, WorkflowStep, WorkflowStepResult, secure_software_delivery_workflow
 from .runtime import AgentRequest, AgentResult, AgentRuntime, MaxStepsExceeded, Message, ModelProvider, ModelResponse, ProviderNotFound, ProviderRegistry, RuntimeErrorBase, ToolCall, ToolNotFound, ToolRegistry
 __all__ = [
  "AgentCatalog","AgentCatalogError","AgentIdentity","AgentMessage","AgentNotFound","AgentOrchestrator","AgentProfile",
@@ -13,5 +13,5 @@ __all__ = [
  "ModelRouteNotFound","PersistentMessageBus","ProviderNotFound","ProviderRegistry","ProviderSDKMissing",
  "RuntimeErrorBase","ToolCall","ToolNotFound","ToolRegistry","UniversalAgentRegistry",
  "WorkflowPlan","WorkflowResult","WorkflowStep","WorkflowStepResult",
- "create_groq_agent_service","create_groq_universal_agent_service","default_agent_catalog","specialist_agent_catalog",
+ "create_groq_agent_service","create_groq_universal_agent_service","default_agent_catalog","specialist_agent_catalog","secure_software_delivery_workflow",
 ]
