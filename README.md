@@ -27,6 +27,37 @@ history = bus.history(task.correlation_id)
 
 Message states are `pending → claimed → acknowledged`. Claims are transactionally exclusive and only the claiming worker can acknowledge. Correlation IDs tie follow-up messages into one recoverable task conversation. This is a durable local message store, not yet a background scheduler or distributed multi-host broker.
 
+## Multi-agent orchestration
+
+The orchestrator executes a validated dependency graph, passes dependency results to downstream specialists, and records task/result/event messages under one correlation ID. It claims the exact message it dispatched, so older mailbox work is not accidentally consumed.
+
+```python
+import asyncio
+from universal_agent_harness import (
+    AgentOrchestrator,
+    PersistentMessageBus,
+    create_groq_universal_agent_service,
+    secure_software_delivery_workflow,
+)
+
+agents = create_groq_universal_agent_service()
+orchestrator = AgentOrchestrator(
+    agent_service=agents,
+    message_bus=PersistentMessageBus(),
+)
+result = asyncio.run(
+    orchestrator.run(
+        secure_software_delivery_workflow(),
+        objective="Build a secure, tested API endpoint",
+    )
+)
+print(result.content)
+```
+
+The universal service exposes all 100 catalog agents as distinct role profiles on a configurable model route. They are specialist prompts sharing the configured model/provider, not 100 separately trained models. The included workflow is sequential where dependencies require it; independent DAG branches are currently executed sequentially, not concurrently. Groq calls require a valid local `GROQ_API_KEY` environment variable. Never paste keys into chat or commit them.
+
+The orchestrator records coordination and model outputs; it does not itself grant filesystem, shell, browser, or deployment permissions. Model tool-calling schemas and secure execution sandboxes remain separate implementation work. Human approval is required for external side effects, secrets access, and production changes.
+
 ## Existing model runtime
 The async provider-neutral runtime and optional Groq adapter remain available. Groq credentials are read only from `GROQ_API_KEY`; never commit or paste API keys. Catalog and message-bus tests do not need a live API key.
 
