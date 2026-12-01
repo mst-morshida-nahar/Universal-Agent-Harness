@@ -73,3 +73,20 @@ def test_agent_service_builds_role_prompt_and_executes_through_gateway():
     assert provider.messages[0][0].role == "system"
     assert "review" in provider.messages[0][0].content.lower()
     assert provider.messages[0][1] == Message(role="user", content="Review this patch")
+
+
+def test_universal_specialist_catalog_exposes_all_100_unique_profiles():
+    from universal_agent_harness.agent_registry import UniversalAgentRegistry
+    from universal_agent_harness.agents import specialist_agent_catalog
+
+    catalog = specialist_agent_catalog(
+        registry=UniversalAgentRegistry.load(), route="local-default"
+    )
+
+    assert len(catalog.all()) == 100
+    assert len(set(catalog.names())) == 100
+    assert "software-architect" in catalog.names()
+    assert "security-architect" in catalog.names()
+    assert "expert_coding" in catalog.get("software-architect").system_prompt
+    assert "software_architect_architecture" in catalog.get("software-architect").system_prompt
+    assert catalog.get("software-architect").system_prompt != catalog.get("security-architect").system_prompt
