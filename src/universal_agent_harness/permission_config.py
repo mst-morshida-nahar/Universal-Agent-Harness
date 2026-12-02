@@ -13,7 +13,7 @@ def load_agent_permission_policy(
     *,
     catalog_path: str | Path | None = None,
     permissions_path: str | Path | None = None,
-    known_tools: Iterable[str] = ("github_repo_metadata", "github_read_file"),
+    known_tools: Iterable[str] = ("github_repo_metadata", "github_read_file", "github_list_issues", "github_list_pull_requests"),
 ) -> AgentPermissionPolicy:
     """Load one explicit permission record per catalog agent.
 
