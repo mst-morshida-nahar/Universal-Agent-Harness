@@ -83,7 +83,7 @@ class ReadOnlySQLiteAdapter:
                 "type": "object",
                 "properties": {
                     "query": {"type": "string"},
-                    "parameters": {"type": ["array", "object", "null"]},
+                    "parameters": {"type": "object"},
                 },
                 "required": ["query"],
                 "additionalProperties": False,
