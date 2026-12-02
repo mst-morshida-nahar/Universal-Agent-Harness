@@ -60,3 +60,40 @@ def test_sqlite_adapter_enforces_row_limit(tmp_path):
 
     assert len(result["rows"]) == 1
     assert result["truncated"] is True
+
+def test_sqlite_adapter_access_is_governed_and_audited(tmp_path):
+    from universal_agent_harness.governance import (
+        AgentPermissionPolicy, AuditTrail, GovernedToolExecutor,
+        PermissionDenied, PermissionProfile,
+    )
+
+    path = tmp_path / "data.sqlite"
+    make_database(path)
+    tools = ToolRegistry()
+    ReadOnlySQLiteAdapter(path).register_tools(tools)
+    policy = AgentPermissionPolicy({
+        "database-engineer": PermissionProfile(
+            allowed_tools=frozenset({"database_read_query"})
+        ),
+        "youtube-producer": PermissionProfile(),
+    })
+    audit = AuditTrail(tmp_path / "audit.sqlite")
+    governed = GovernedToolExecutor(tools, policy, audit)
+
+    result = asyncio.run(governed.execute(
+        "database-engineer",
+        ToolCall("db-governed", "database_read_query", {"query": "SELECT count(*) AS total FROM accounts"}),
+        correlation_id="db-task-1",
+    ))
+    assert result["rows"] == [{"total": 2}]
+    assert audit.list_events(correlation_id="db-task-1")[0].decision == "allowed"
+
+    with pytest.raises(PermissionDenied):
+        asyncio.run(governed.execute(
+            "youtube-producer",
+            ToolCall("db-denied", "database_read_query", {"query": "SELECT * FROM accounts"}),
+            correlation_id="db-task-2",
+        ))
+    denied = audit.list_events(correlation_id="db-task-2")
+    assert len(denied) == 1
+    assert denied[0].decision == "denied"
