@@ -20,6 +20,7 @@ def test_permission_map_covers_all_100_agents_with_least_privilege_defaults():
         "github_repo_metadata", "github_read_file",
         "github_list_issues", "github_list_pull_requests",
     })
+    assert policy.profile_for("database-engineer").allowed_tools == frozenset({"github_repo_metadata", "github_read_file", "database_read_query"})
 
 
 def test_permission_map_rejects_missing_catalog_agents(tmp_path):
