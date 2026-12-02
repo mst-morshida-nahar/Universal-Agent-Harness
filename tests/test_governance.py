@@ -128,3 +128,59 @@ def test_audit_trail_is_append_only_and_survives_restart(tmp_path):
     rows = restarted.list_events(correlation_id="audit-1")
     assert [row.event_id for row in rows] == [first.event_id, second.event_id]
     assert [row.decision for row in rows] == ["allowed", "denied"]
+
+
+def test_delegate_and_run_executes_recipient_and_returns_correlated_result(tmp_path):
+    import asyncio
+    from types import SimpleNamespace
+
+    class FakeAgentService:
+        async def run(self, name, task, *, max_steps=8):
+            assert name == "backend-engineer"
+            assert task == "Implement endpoint"
+            assert max_steps == 3
+            return SimpleNamespace(content="Implemented with tests", steps=2)
+
+    registry = UniversalAgentRegistry.load()
+    bus = PersistentMessageBus(tmp_path / "messages.sqlite3")
+    events = AuditTrail(tmp_path / "audit.sqlite3")
+    delegator = AgentDelegator(
+        registry, policy(), bus, events, agent_service=FakeAgentService()
+    )
+
+    response = asyncio.run(delegator.delegate_and_run(
+        sender="software-architect", recipient="backend-engineer",
+        objective="Implement endpoint", correlation_id="workflow-run-1",
+        depth=1, max_steps=3,
+    ))
+
+    assert response.kind == "result"
+    assert response.sender == "backend-engineer"
+    assert response.recipient == "software-architect"
+    assert response.correlation_id == "workflow-run-1"
+    assert response.payload == {"content": "Implemented with tests", "model_steps": 2}
+    history = bus.history("workflow-run-1")
+    assert history[0].kind == "task" and history[0].status == "acknowledged"
+    assert history[1].kind == "result"
+    assert events.list_events(correlation_id="workflow-run-1")[-1].action == "delegate_run:backend-engineer"
+
+
+def test_audit_redacts_credential_fields_and_rejects_mutation(tmp_path):
+    import sqlite3
+
+    path = tmp_path / "audit.sqlite3"
+    trail = AuditTrail(path)
+    event = trail.record(
+        actor="software-architect", action="tool:search", decision="allowed",
+        correlation_id="audit-redaction",
+        details={"api_key": "never-store-this", "safe": "metadata"},
+    )
+    assert "never-store-this" not in event.details_json
+    assert "[REDACTED]" in event.details_json
+
+    with sqlite3.connect(path) as db:
+        with pytest.raises(sqlite3.IntegrityError, match="append-only"):
+            db.execute(
+                "UPDATE governance_audit_events SET decision='denied' WHERE event_id=?",
+                (event.event_id,),
+            )
