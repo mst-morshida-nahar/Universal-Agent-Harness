@@ -303,7 +303,8 @@ class AgentRuntime:
         allowed_tool_names: frozenset[str] | None = None
         if self.permission_policy is not None:
             if not request.agent_id:
-                raise RuntimeErrorBase("agent_id is required when runtime governance is enabled")
+                from .governance import PermissionDenied
+                raise PermissionDenied("agent_id is required when runtime governance is enabled")
             try:
                 profile = self.permission_policy.profile_for(request.agent_id)
             except Exception as exc:
