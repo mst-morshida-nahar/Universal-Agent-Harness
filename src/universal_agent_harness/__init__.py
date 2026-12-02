@@ -1,4 +1,5 @@
 """Public package interface for Universal Agent Harness."""
+from .credentials import EnvironmentCredentialProvider
 from .adapters import AdapterAlreadyRegistered, AdapterNotFound, PluginAdapterRegistry, ToolAdapter
 from .agent_fabric import AgentMessage, PersistentMessageBus
 from .agent_registry import AgentCatalogError, AgentIdentity, UniversalAgentRegistry
@@ -13,7 +14,7 @@ from .orchestrator import DynamicWorkflowPlanner, AgentOrchestrator, WorkflowPla
 from .runtime import AgentRequest, AgentResult, AgentRuntime, MaxStepsExceeded, Message, ModelProvider, ModelResponse, ProviderNotFound, ProviderRegistry, RuntimeErrorBase, ToolApprovalRequired, ToolArgumentError, ToolCall, ToolDefinition, ToolNotFound, ToolRegistry
 __all__ = [
  "AdapterAlreadyRegistered","AdapterNotFound","PluginAdapterRegistry","ToolAdapter",
- "CredentialProvider","GitHubAPIError","GitHubReadOnlyAdapter","InvalidRepository","UnsafeRepositoryPath","load_agent_permission_policy",
+ "EnvironmentCredentialProvider","CredentialProvider","GitHubAPIError","GitHubReadOnlyAdapter","InvalidRepository","UnsafeRepositoryPath","load_agent_permission_policy",
  "ReadOnlySQLiteAdapter","SQLiteReadOnlyError",
  "AgentCatalog","AgentCatalogError","DynamicWorkflowPlanner","AgentIdentity","AgentMessage","AgentNotFound","AgentOrchestrator","AgentProfile",
  "AgentDelegator","AgentPermissionPolicy","AuditEvent","AuditTrail","GovernedToolExecutor","PermissionDenied","PermissionProfile",
