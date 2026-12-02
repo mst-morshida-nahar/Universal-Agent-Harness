@@ -242,8 +242,8 @@ mounted_tools = adapters.mount("github-readonly")  # deliberate activation
 
 The core defines the adapter contract only. It does not automatically connect to
 GitHub, browsers, databases, or third-party accounts, and it does not store connector
-credentials. Each real adapter must be implemented, authenticated through a secure
-credential provider, permission-scoped, and tested independently before activation.
+credentials. Each real adapter must be authenticated through a secure credential provider,
+permission-scoped, and tested independently before activation.
 
 
 ## Read-only GitHub connector and 100-agent permission map
@@ -283,3 +283,10 @@ This is a real adapter implementation, but it is not automatically mounted and
 does not establish a live authenticated connection until the host configures
 credentials and explicitly mounts it. Browser and database adapters remain
 separate future integrations.
+
+
+## Read-only SQLite connector
+
+The ReadOnlySQLiteAdapter binds to one SQLite database file selected by the host. It exposes only database_read_query, accepts SQL bind parameters separately, opens the database in SQLite read-only URI mode, enables query_only, and installs a SQLite authorizer that rejects mutation, schema changes, attachment, and PRAGMA actions. Results are bounded by a configurable maximum row count (default 500, hard maximum 10,000). Only three data-oriented specialist profiles currently receive this tool.
+
+This is an application tool, not a general SQL console. Keep the database file protected by OS permissions and use a database/file containing only the data the agent may see. The adapter does not implement row-level tenant isolation; do not point it at multi-tenant production data without an additional tenant-scoped database boundary.
