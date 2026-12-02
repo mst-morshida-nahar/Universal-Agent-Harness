@@ -5,13 +5,13 @@ from .agents import AgentCatalog, AgentNotFound, AgentProfile, AgentService, cre
 from .gateway import ModelGateway, ModelRoute, ModelRouteNotFound
 from .groq_provider import GroqProvider, MissingProviderCredentials, ProviderSDKMissing
 from .orchestrator import DynamicWorkflowPlanner, AgentOrchestrator, WorkflowPlan, WorkflowResult, WorkflowStep, WorkflowStepResult, secure_software_delivery_workflow
-from .runtime import AgentRequest, AgentResult, AgentRuntime, MaxStepsExceeded, Message, ModelProvider, ModelResponse, ProviderNotFound, ProviderRegistry, RuntimeErrorBase, ToolCall, ToolNotFound, ToolRegistry
+from .runtime import AgentRequest, AgentResult, AgentRuntime, MaxStepsExceeded, Message, ModelProvider, ModelResponse, ProviderNotFound, ProviderRegistry, RuntimeErrorBase, ToolApprovalRequired, ToolArgumentError, ToolCall, ToolDefinition, ToolNotFound, ToolRegistry
 __all__ = [
  "AgentCatalog","AgentCatalogError","DynamicWorkflowPlanner","AgentIdentity","AgentMessage","AgentNotFound","AgentOrchestrator","AgentProfile",
  "AgentRequest","AgentResult","AgentRuntime","AgentService","GroqProvider","MaxStepsExceeded",
  "Message","MissingProviderCredentials","ModelGateway","ModelProvider","ModelResponse","ModelRoute",
  "ModelRouteNotFound","PersistentMessageBus","ProviderNotFound","ProviderRegistry","ProviderSDKMissing",
- "RuntimeErrorBase","ToolCall","ToolNotFound","ToolRegistry","UniversalAgentRegistry",
+ "RuntimeErrorBase","ToolApprovalRequired","ToolArgumentError","ToolCall","ToolDefinition","ToolNotFound","ToolRegistry","UniversalAgentRegistry",
  "WorkflowPlan","WorkflowResult","WorkflowStep","WorkflowStepResult",
  "create_groq_agent_service","create_groq_universal_agent_service","default_agent_catalog","specialist_agent_catalog","secure_software_delivery_workflow",
 ]
