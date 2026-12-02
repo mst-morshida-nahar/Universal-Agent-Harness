@@ -93,7 +93,9 @@ class GitHubReadOnlyAdapter:
         self._transport = transport
 
     def _get(self, endpoint: str) -> Mapping[str, Any]:
-        url = f"https://api.github.com/repos/{self._owner}/{self._repo}/{endpoint}"
+        url = f"https://api.github.com/repos/{self._owner}/{self._repo}"
+        if endpoint:
+            url = f"{url}/{endpoint}"
         headers = {
             "Accept": "application/vnd.github+json",
             "X-GitHub-Api-Version": "2022-11-28",
