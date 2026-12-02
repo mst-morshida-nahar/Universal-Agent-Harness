@@ -5,11 +5,14 @@ from .agent_registry import AgentCatalogError, AgentIdentity, UniversalAgentRegi
 from .agents import AgentCatalog, AgentNotFound, AgentProfile, AgentService, create_groq_agent_service, create_groq_universal_agent_service, default_agent_catalog, specialist_agent_catalog
 from .gateway import ModelGateway, ModelRoute, ModelRouteNotFound
 from .governance import AgentDelegator, AgentPermissionPolicy, AuditEvent, AuditTrail, GovernedToolExecutor, PermissionDenied, PermissionProfile
+from .github_adapter import CredentialProvider, GitHubAPIError, GitHubReadOnlyAdapter, InvalidRepository, UnsafeRepositoryPath
+from .permission_config import load_agent_permission_policy
 from .groq_provider import GroqProvider, MissingProviderCredentials, ProviderSDKMissing
 from .orchestrator import DynamicWorkflowPlanner, AgentOrchestrator, WorkflowPlan, WorkflowResult, WorkflowStep, WorkflowStepResult, secure_software_delivery_workflow
 from .runtime import AgentRequest, AgentResult, AgentRuntime, MaxStepsExceeded, Message, ModelProvider, ModelResponse, ProviderNotFound, ProviderRegistry, RuntimeErrorBase, ToolApprovalRequired, ToolArgumentError, ToolCall, ToolDefinition, ToolNotFound, ToolRegistry
 __all__ = [
  "AdapterAlreadyRegistered","AdapterNotFound","PluginAdapterRegistry","ToolAdapter",
+ "CredentialProvider","GitHubAPIError","GitHubReadOnlyAdapter","InvalidRepository","UnsafeRepositoryPath","load_agent_permission_policy",
  "AgentCatalog","AgentCatalogError","DynamicWorkflowPlanner","AgentIdentity","AgentMessage","AgentNotFound","AgentOrchestrator","AgentProfile",
  "AgentDelegator","AgentPermissionPolicy","AuditEvent","AuditTrail","GovernedToolExecutor","PermissionDenied","PermissionProfile",
  "AgentRequest","AgentResult","AgentRuntime","AgentService","GroqProvider","MaxStepsExceeded",
