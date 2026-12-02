@@ -54,11 +54,11 @@ class PluginAdapterRegistry:
             raise AdapterNotFound(f"adapter is not registered: {name}") from exc
         if name in self._mounted:
             raise AdapterAlreadyRegistered(f"adapter is already mounted: {name}")
-        before = set(self.tools.names())
-        adapter.register_tools(self.tools)
-        added = tuple(sorted(set(self.tools.names()) - before))
-        if not added:
+        staged = ToolRegistry()
+        adapter.register_tools(staged)
+        if not staged.names():
             raise ValueError(f"adapter {name!r} did not register any tools")
+        added = self.tools.merge(staged)
         self._mounted.add(name)
         return added
 
