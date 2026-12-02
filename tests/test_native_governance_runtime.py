@@ -14,12 +14,12 @@ from universal_agent_harness.runtime import (
 
 class ToolProvider:
     def __init__(self, response):
-        self.response = response
+        self.responses = list(response) if isinstance(response, list) else [response]
         self.advertised = []
 
     async def complete(self, messages, *, model, tools=None):
         self.advertised.append(tuple(tools or ()))
-        return self.response
+        return self.responses.pop(0)
 
 
 def make_runtime(provider, tools, policy, audit):
@@ -110,3 +110,37 @@ def test_native_runtime_audits_tool_execution_and_rejects_unknown_agent(tmp_path
 
     assert calls == []
     assert audit.list_events(correlation_id="native-3")[0].decision == "denied"
+
+
+def test_native_runtime_executes_allowed_tool_and_records_audit(tmp_path):
+    calls = []
+    tools = ToolRegistry()
+    tools.register("read_repo", lambda: calls.append("read") or "source")
+    policy = AgentPermissionPolicy({
+        "software-architect": PermissionProfile(allowed_tools=frozenset({"read_repo"})),
+    })
+    audit = AuditTrail(tmp_path / "audit.sqlite3")
+    provider = ToolProvider([
+        ModelResponse(tool_calls=(ToolCall("tc3", "read_repo", {}),)),
+        ModelResponse(content="analysis complete"),
+    ])
+
+    result = asyncio.run(make_runtime(provider, tools, policy, audit).run(AgentRequest(
+        provider="mock", model="test", messages=(), agent_id="software-architect",
+        correlation_id="native-4",
+    )))
+
+    assert calls == ["read"]
+    assert result.content == "analysis complete"
+    events = audit.list_events(correlation_id="native-4")
+    assert len(events) == 1
+    assert events[0].action == "tool:read_repo"
+    assert events[0].decision == "allowed"
+
+
+def test_tool_registry_refuses_silent_duplicate_registration():
+    tools = ToolRegistry()
+    tools.register("same_name", lambda: "first")
+    with pytest.raises(ValueError, match="already registered"):
+        tools.register("same_name", lambda: "replacement")
+    assert tools.names() == ("same_name",)
