@@ -77,11 +77,18 @@ class GroqProvider:
             raise ValueError("Groq tool arguments must decode to a JSON object")
         return parsed
 
-    async def complete(self, messages: Sequence[Message], *, model: str) -> ModelResponse:
-        response = await self._client.chat.completions.create(
-            model=model,
-            messages=[self._serialize_message(message) for message in messages],
-        )
+    async def complete(
+        self, messages: Sequence[Message], *, model: str,
+        tools: Sequence[Mapping[str, Any]] | None = None,
+    ) -> ModelResponse:
+        request: dict[str, Any] = {
+            "model": model,
+            "messages": [self._serialize_message(message) for message in messages],
+        }
+        if tools:
+            request["tools"] = [dict(tool) for tool in tools]
+            request["tool_choice"] = "auto"
+        response = await self._client.chat.completions.create(**request)
         if not response.choices:
             raise RuntimeError("Groq returned an empty choices list")
         assistant = response.choices[0].message
