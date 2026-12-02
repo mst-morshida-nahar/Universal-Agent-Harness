@@ -78,6 +78,8 @@ class AgentRequest:
     model: str
     messages: tuple[Message, ...]
     max_steps: int = 8
+    agent_id: str | None = None
+    correlation_id: str | None = None
 
     def __post_init__(self) -> None:
         if self.max_steps < 1:
@@ -284,16 +286,42 @@ def _tool_result_content(value: Any) -> str:
 class AgentRuntime:
     """Runs bounded model/tool cycles with injected provider and tool registries."""
 
-    def __init__(self, *, providers: ProviderRegistry, tools: ToolRegistry) -> None:
+    def __init__(
+        self, *, providers: ProviderRegistry, tools: ToolRegistry,
+        permission_policy: Any | None = None, audit_trail: Any | None = None,
+    ) -> None:
         self.providers = providers
         self.tools = tools
+        self.permission_policy = permission_policy
+        self.audit_trail = audit_trail
+        if (permission_policy is None) != (audit_trail is None):
+            raise ValueError("permission_policy and audit_trail must be configured together")
 
     async def run(self, request: AgentRequest) -> AgentResult:
         provider = self.providers.get(request.provider)
         conversation = list(request.messages)
+        allowed_tool_names: frozenset[str] | None = None
+        if self.permission_policy is not None:
+            if not request.agent_id:
+                raise RuntimeErrorBase("agent_id is required when runtime governance is enabled")
+            try:
+                profile = self.permission_policy.profile_for(request.agent_id)
+            except Exception as exc:
+                self.audit_trail.record(
+                    actor=request.agent_id, action="runtime:access", decision="denied",
+                    correlation_id=request.correlation_id or "unscoped",
+                    details={"reason": "unknown_or_unprofiled_agent"},
+                )
+                raise
+            allowed_tool_names = profile.allowed_tools
 
         for step in range(1, request.max_steps + 1):
             tool_schemas = self.tools.provider_schemas()
+            if allowed_tool_names is not None:
+                tool_schemas = tuple(
+                    schema for schema in tool_schemas
+                    if schema["function"]["name"] in allowed_tool_names
+                )
             if tool_schemas and "tools" in inspect.signature(provider.complete).parameters:
                 response = await provider.complete(
                     tuple(conversation), model=request.model, tools=tool_schemas
@@ -318,7 +346,38 @@ class AgentRuntime:
                 )
 
             for call in calls:
-                result = await self.tools.execute(call)
+                if allowed_tool_names is not None and call.name not in allowed_tool_names:
+                    self.audit_trail.record(
+                        actor=request.agent_id,
+                        action=f"tool:{call.name}",
+                        decision="denied",
+                        correlation_id=request.correlation_id or "unscoped",
+                        details={"reason": "tool_not_allowlisted", "tool_call_id": call.id},
+                    )
+                    from .governance import PermissionDenied
+                    raise PermissionDenied(
+                        f"agent {request.agent_id!r} is not allowed to use tool {call.name!r}"
+                    )
+                try:
+                    result = await self.tools.execute(call)
+                except Exception as exc:
+                    if self.audit_trail is not None:
+                        self.audit_trail.record(
+                            actor=request.agent_id,
+                            action=f"tool:{call.name}",
+                            decision="failed",
+                            correlation_id=request.correlation_id or "unscoped",
+                            details={"error_type": type(exc).__name__, "tool_call_id": call.id},
+                        )
+                    raise
+                if self.audit_trail is not None:
+                    self.audit_trail.record(
+                        actor=request.agent_id,
+                        action=f"tool:{call.name}",
+                        decision="allowed",
+                        correlation_id=request.correlation_id or "unscoped",
+                        details={"tool_call_id": call.id},
+                    )
                 conversation.append(
                     Message(
                         role="tool",
