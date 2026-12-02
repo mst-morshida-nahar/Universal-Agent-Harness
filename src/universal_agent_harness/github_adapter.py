@@ -40,7 +40,7 @@ class CredentialProvider(Protocol):
         """Return a GitHub token, or None for public unauthenticated reads."""
 
 
-Transport = Callable[[str, Mapping[str, str]], Mapping[str, Any]]
+Transport = Callable[[str, Mapping[str, str]], Any]
 
 
 def _environment_token() -> str | None:
@@ -48,7 +48,7 @@ def _environment_token() -> str | None:
     return value if value else None
 
 
-def _http_get(url: str, headers: Mapping[str, str]) -> Mapping[str, Any]:
+def _http_get(url: str, headers: Mapping[str, str]) -> Any:
     request = urllib.request.Request(url, headers=dict(headers), method="GET")
     try:
         with urllib.request.urlopen(request, timeout=15) as response:
@@ -63,7 +63,7 @@ def _http_get(url: str, headers: Mapping[str, str]) -> Mapping[str, Any]:
         value = json.loads(payload.decode("utf-8"))
     except (UnicodeDecodeError, json.JSONDecodeError):
         raise GitHubAPIError(None, "GitHub returned invalid JSON") from None
-    if not isinstance(value, Mapping):
+    if not isinstance(value, (Mapping, list)):
         raise GitHubAPIError(None, "GitHub returned an unexpected response")
     return value
 
@@ -92,7 +92,7 @@ class GitHubReadOnlyAdapter:
         self._token_provider = token_provider
         self._transport = transport
 
-    def _get(self, endpoint: str) -> Mapping[str, Any]:
+    def _get(self, endpoint: str) -> Any:
         url = f"https://api.github.com/repos/{self._owner}/{self._repo}"
         if endpoint:
             url = f"{url}/{endpoint}"
@@ -114,6 +114,8 @@ class GitHubReadOnlyAdapter:
 
     def _repo_metadata(self) -> dict[str, Any]:
         data = self._get("")
+        if not isinstance(data, Mapping):
+            raise GitHubAPIError(None, "GitHub repository metadata response is invalid")
         fields = ("full_name", "private", "default_branch", "html_url", "description")
         return {key: data[key] for key in fields if key in data}
 
@@ -137,6 +139,8 @@ class GitHubReadOnlyAdapter:
         encoded_path = urllib.parse.quote(safe_path, safe="/")
         encoded_ref = urllib.parse.quote(ref, safe="")
         data = self._get(f"contents/{encoded_path}?ref={encoded_ref}")
+        if not isinstance(data, Mapping):
+            raise GitHubAPIError(None, "GitHub file response is invalid")
         if data.get("type") != "file" or data.get("encoding") != "base64":
             raise GitHubAPIError(None, "GitHub response is not a base64 text file")
         encoded = data.get("content")
@@ -155,6 +159,59 @@ class GitHubReadOnlyAdapter:
             "html_url": data.get("html_url"),
             "content": content,
         }
+
+    @staticmethod
+    def _validate_list_options(state: str, per_page: int) -> tuple[str, int]:
+        if state not in {"open", "closed", "all"}:
+            raise ValueError("state must be one of: open, closed, all")
+        if not isinstance(per_page, int) or isinstance(per_page, bool) or not 1 <= per_page <= 100:
+            raise ValueError("per_page must be an integer from 1 to 100")
+        return state, per_page
+
+    @staticmethod
+    def _summary(item: Mapping[str, Any]) -> dict[str, Any]:
+        user = item.get("user")
+        return {
+            "number": item.get("number"),
+            "title": item.get("title"),
+            "state": item.get("state"),
+            "html_url": item.get("html_url"),
+            "author": user.get("login") if isinstance(user, Mapping) else None,
+            "created_at": item.get("created_at"),
+            "updated_at": item.get("updated_at"),
+        }
+
+    def _list_issues(self, state: str = "open", per_page: int = 30) -> list[dict[str, Any]]:
+        state, per_page = self._validate_list_options(state, per_page)
+        query = urllib.parse.urlencode({"state": state, "per_page": per_page})
+        data = self._get(f"issues?{query}")
+        if not isinstance(data, list):
+            raise GitHubAPIError(None, "GitHub issues response is invalid")
+        return [
+            self._summary(item) for item in data
+            if isinstance(item, Mapping) and "pull_request" not in item
+        ]
+
+    def _list_pull_requests(self, state: str = "open", per_page: int = 30) -> list[dict[str, Any]]:
+        state, per_page = self._validate_list_options(state, per_page)
+        query = urllib.parse.urlencode({"state": state, "per_page": per_page})
+        data = self._get(f"pulls?{query}")
+        if not isinstance(data, list):
+            raise GitHubAPIError(None, "GitHub pull requests response is invalid")
+        results = []
+        for item in data:
+            if not isinstance(item, Mapping):
+                continue
+            summary = self._summary(item)
+            head, base = item.get("head"), item.get("base")
+            summary.update({
+                "head": head.get("ref") if isinstance(head, Mapping) else None,
+                "base": base.get("ref") if isinstance(base, Mapping) else None,
+                "draft": item.get("draft", False),
+                "merged_at": item.get("merged_at"),
+            })
+            results.append(summary)
+        return results
 
     def register_tools(self, registry: ToolRegistry) -> None:
         registry.register(
@@ -178,3 +235,19 @@ class GitHubReadOnlyAdapter:
                 "additionalProperties": False,
             },
         )
+        for name, handler, description in (
+            ("github_list_issues", self._list_issues, "List issues without pull-request duplicates"),
+            ("github_list_pull_requests", self._list_pull_requests, "List pull requests for the configured repository"),
+        ):
+            registry.register(
+                name, handler, description=description,
+                parameters={
+                    "type": "object",
+                    "properties": {
+                        "state": {"type": "string", "enum": ["open", "closed", "all"]},
+                        "per_page": {"type": "integer", "minimum": 1, "maximum": 100},
+                    },
+                    "required": [],
+                    "additionalProperties": False,
+                },
+            )
