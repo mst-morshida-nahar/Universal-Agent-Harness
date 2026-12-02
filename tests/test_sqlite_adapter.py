@@ -21,7 +21,7 @@ def test_sqlite_adapter_executes_parameterized_select_and_returns_rows(tmp_path)
 
     result = asyncio.run(tools.execute(ToolCall(
         "db-read", "database_read_query",
-        {"query": "SELECT id, label FROM accounts WHERE label = ?", "parameters": ["savings"]},
+        {"query": "SELECT id, label FROM accounts WHERE label = :label", "parameters": {"label": "savings"}},
     )))
 
     assert result["columns"] == ["id", "label"]
