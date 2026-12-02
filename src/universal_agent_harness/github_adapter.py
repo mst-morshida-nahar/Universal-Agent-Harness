@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import base64
 import json
-import os
+from .credentials import EnvironmentCredentialProvider
 import re
 import urllib.error
 import urllib.parse
@@ -43,11 +43,6 @@ class CredentialProvider(Protocol):
 Transport = Callable[[str, Mapping[str, str]], Any]
 
 
-def _environment_token() -> str | None:
-    value = os.environ.get("GITHUB_TOKEN")
-    return value if value else None
-
-
 def _http_get(url: str, headers: Mapping[str, str]) -> Any:
     request = urllib.request.Request(url, headers=dict(headers), method="GET")
     try:
@@ -78,7 +73,7 @@ class GitHubReadOnlyAdapter:
         self,
         repository: str,
         *,
-        token_provider: CredentialProvider = _environment_token,
+        token_provider: CredentialProvider = EnvironmentCredentialProvider("GITHUB_TOKEN"),
         transport: Transport = _http_get,
     ) -> None:
         if not isinstance(repository, str) or not self._REPOSITORY.fullmatch(repository):
