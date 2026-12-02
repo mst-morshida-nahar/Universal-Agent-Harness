@@ -182,6 +182,27 @@ def _validate_tool_arguments(
             )
 
 
+class ProviderRegistry:
+    """Maps stable provider identifiers to provider adapter instances."""
+
+    def __init__(self) -> None:
+        self._providers: dict[str, ModelProvider] = {}
+
+    def register(self, name: str, provider: ModelProvider) -> None:
+        if not name.strip():
+            raise ValueError("provider name cannot be empty")
+        self._providers[name] = provider
+
+    def get(self, name: str) -> ModelProvider:
+        try:
+            return self._providers[name]
+        except KeyError as exc:
+            raise ProviderNotFound(f"Provider is not registered: {name}") from exc
+
+    def names(self) -> tuple[str, ...]:
+        return tuple(sorted(self._providers))
+
+
 class ToolRegistry:
     """Explicit allow-list with JSON-schema contracts and optional approval gates."""
 
