@@ -290,3 +290,8 @@ separate future integrations.
 The ReadOnlySQLiteAdapter binds to one SQLite database file selected by the host. It exposes only database_read_query, accepts SQL bind parameters separately, opens the database in SQLite read-only URI mode, enables query_only, and installs a SQLite authorizer that rejects mutation, schema changes, attachment, and PRAGMA actions. Results are bounded by a configurable maximum row count (default 500, hard maximum 10,000). Only three data-oriented specialist profiles currently receive this tool.
 
 This is an application tool, not a general SQL console. Keep the database file protected by OS permissions and use a database/file containing only the data the agent may see. The adapter does not implement row-level tenant isolation; do not point it at multi-tenant production data without an additional tenant-scoped database boundary.
+
+
+## Credential source
+
+EnvironmentCredentialProvider reads a single explicitly named environment variable on demand and returns no value when it is unset. GitHubReadOnlyAdapter uses GITHUB_TOKEN through this provider by default; tests and deployments may inject another callable provider. Secret values are not written to config files, tool outputs, or adapter logs. Configure credentials in the host's secret/environment manager, never in source control.
