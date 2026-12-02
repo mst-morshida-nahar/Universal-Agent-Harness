@@ -138,3 +138,49 @@ tools.register(
 ```
 
 Groq receives these function definitions and can return tool calls. The runtime rejects unknown tools, missing or extra arguments, invalid primitive types, and unapproved side effects before invoking handlers. Approval is an application callback; the repository does not ship a UI or identity-backed approval service yet. Registered tools run inside the host process, so they must be narrowly scoped and independently sandboxed where necessary.
+
+
+## Agent permissions, delegation, and audit trail
+
+Use a fail-closed permission profile for each specialist. Tool execution must go through
+`GovernedToolExecutor` to enforce the agent's tool allow-list before the shared
+`ToolRegistry` is called. Delegation must go through `AgentDelegator`, which validates
+both identities against the 100-agent catalog, checks the sender's recipient allow-list
+and maximum delegation depth, and then writes a correlated task to the persistent message
+bus.
+
+`AuditTrail` stores append-only SQLite events for allowed, denied, and failed actions.
+Tool argument values are deliberately not written to the audit log; credential-shaped
+detail keys are redacted. Audit events have database triggers that reject update and
+delete operations.
+
+```python
+from universal_agent_harness import (
+    AgentDelegator, AgentPermissionPolicy, AuditTrail,
+    GovernedToolExecutor, PermissionProfile,
+)
+
+policy = AgentPermissionPolicy({
+    "software-architect": PermissionProfile(
+        allowed_tools=frozenset({"repo_search"}),
+        allowed_agents=frozenset({"backend-engineer"}),
+        max_delegation_depth=2,
+    ),
+    "backend-engineer": PermissionProfile(
+        allowed_tools=frozenset({"read_source"}),
+        allowed_agents=frozenset(),
+        max_delegation_depth=0,
+    ),
+})
+audit = AuditTrail(".agent_fabric/governance.sqlite3")
+governed_tools = GovernedToolExecutor(tool_registry, policy, audit)
+delegator = AgentDelegator(agent_registry, policy, message_bus, audit)
+
+# Tool calls and task delegation must use these governed entry points.
+```
+
+This is an application-level policy layer, not a distributed identity provider,
+cryptographic tamper-proof ledger, or operating-system sandbox. Keep profiles
+minimal, keep approval gates on external side effects, and protect the SQLite
+database with appropriate filesystem permissions. Agent profiles do not create
+independent trained models; model/provider capacity is still shared by the runtime.
