@@ -1,7 +1,7 @@
 import asyncio
 
 from universal_agent_harness.github_adapter import GitHubReadOnlyAdapter
-from universal_agent_harness.runtime import ToolCall, ToolRegistry
+from universal_agent_harness.runtime import ToolArgumentError, ToolCall, ToolRegistry
 
 
 class SequenceTransport:
@@ -76,7 +76,7 @@ def test_github_list_tools_reject_invalid_pagination_and_state_before_transport(
             asyncio.run(tools.execute(ToolCall(
                 "bad-call", "github_list_pull_requests", args
             )))
-        except ValueError:
+        except (ValueError, ToolArgumentError):
             pass
         else:
             raise AssertionError("invalid list arguments must be rejected")
