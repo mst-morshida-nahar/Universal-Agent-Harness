@@ -121,3 +121,29 @@ def test_groq_provider_factory_uses_environment_key_without_logging_it(monkeypat
 
     assert isinstance(provider, GroqProvider)
     assert captured["api_key"] == "test-only-not-a-real-secret"
+
+
+
+def test_groq_provider_sends_registered_tool_schemas():
+    response = SimpleNamespace(
+        choices=[SimpleNamespace(message=SimpleNamespace(content="Ready", tool_calls=None))]
+    )
+    client = FakeClient(response)
+    provider = GroqProvider(client=client)
+    schema = {
+        "type": "function",
+        "function": {
+            "name": "read_status",
+            "description": "Read service status",
+            "parameters": {
+                "type": "object",
+                "properties": {},
+                "additionalProperties": False,
+            },
+        },
+    }
+
+    asyncio.run(provider.complete((), model="test-model", tools=(schema,)))
+
+    assert client.completions.kwargs["tools"] == [schema]
+    assert client.completions.kwargs["tool_choice"] == "auto"
