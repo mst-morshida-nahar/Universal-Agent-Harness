@@ -95,7 +95,8 @@ class ModelProvider(Protocol):
     """Transport-specific adapter contract used by the runtime."""
 
     async def complete(
-        self, messages: Sequence[Message], *, model: str
+        self, messages: Sequence[Message], *, model: str,
+        tools: Sequence[Mapping[str, Any]] | None = None,
     ) -> ModelResponse:
         """Return one model response for the supplied conversation."""
 
