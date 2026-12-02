@@ -244,3 +244,42 @@ The core defines the adapter contract only. It does not automatically connect to
 GitHub, browsers, databases, or third-party accounts, and it does not store connector
 credentials. Each real adapter must be implemented, authenticated through a secure
 credential provider, permission-scoped, and tested independently before activation.
+
+
+## Read-only GitHub connector and 100-agent permission map
+
+The optional `GitHubReadOnlyAdapter` is bound to one configured `owner/repository`
+and exposes only `github_repo_metadata` and `github_read_file`. It uses GitHub's
+REST API over HTTPS with GET requests only. Public repositories work without a
+token; private repository access requires `GITHUB_TOKEN` in the host environment
+or an injected credential provider. Credentials are never stored in the repository,
+included in tool results, or written to audit details. File reads are limited to
+safe repository-relative UTF-8 paths and a 1 MB response limit.
+
+```python
+from universal_agent_harness import (
+    GitHubReadOnlyAdapter, PluginAdapterRegistry, ToolRegistry,
+    load_agent_permission_policy,
+)
+
+tools = ToolRegistry()
+adapters = PluginAdapterRegistry(tools)
+adapters.register(GitHubReadOnlyAdapter("owner/repository"))
+adapters.mount("github-readonly")
+
+policy = load_agent_permission_policy()
+# Pass policy + an AuditTrail to AgentRuntime to enforce the catalog grants.
+```
+
+`config/agent-permissions.json` contains an explicit record for each of the
+100 catalog agents. Tool grants are least-privilege: most agents receive no
+GitHub tools; selected engineering, security, research, and stewardship roles
+receive only the read operations they need. Delegation is disabled by default.
+The loader rejects missing/unknown agent records and unknown tool names rather
+than silently broadening access. The configuration grants no write, issue
+mutation, pull-request mutation, merge, shell, or arbitrary network capability.
+
+This is a real adapter implementation, but it is not automatically mounted and
+does not establish a live authenticated connection until the host configures
+credentials and explicitly mounts it. Browser and database adapters remain
+separate future integrations.
