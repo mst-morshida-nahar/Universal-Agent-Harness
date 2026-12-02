@@ -37,7 +37,7 @@ def test_github_adapter_registers_only_read_tools_and_reads_repo_metadata():
     adapter = GitHubReadOnlyAdapter("octo/demo", transport=transport)
     adapter.register_tools(registry)
 
-    assert registry.names() == ("github_read_file", "github_repo_metadata")
+    assert registry.names() == ("github_list_issues", "github_list_pull_requests", "github_read_file", "github_repo_metadata")
     import asyncio
     result = asyncio.run(registry.execute(
         __import__("universal_agent_harness.runtime", fromlist=["ToolCall"]).ToolCall(
