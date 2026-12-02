@@ -78,7 +78,7 @@ and execution are separate calls: generating a plan never starts the proposed wo
 
 The universal service exposes all 100 catalog agents as distinct role profiles on a configurable model route. They are specialist prompts sharing the configured model/provider, not 100 separately trained models. The included workflow runs QA and security review concurrently after implementation, then joins both results for the release manager. Groq calls require a valid local `GROQ_API_KEY` environment variable. Never paste keys into chat or commit them.
 
-The orchestrator records coordination and model outputs; it does not itself grant filesystem, shell, browser, or deployment permissions. Model tool-calling schemas and secure execution sandboxes remain separate implementation work. Human approval is required for external side effects, secrets access, and production changes.
+The runtime advertises only explicitly registered tool schemas to compatible providers. Tool arguments are checked against each registration contract before execution. Tools marked requires_approval=True are blocked unless an injected approval handler explicitly returns True. This is an application-level allow-list and approval gate, not an OS sandbox; never register unrestricted shell, filesystem, network, or production deployment tools for untrusted agents.
 
 ## Existing model runtime
 The async provider-neutral runtime and optional Groq adapter remain available. Groq credentials are read only from `GROQ_API_KEY`; never commit or paste API keys. Catalog and message-bus tests do not need a live API key.
@@ -110,3 +110,31 @@ at-least-once execution semantics: if a process stops after an external side
 effect but before the success checkpoint is written, a resumed step may run
 again. Side-effecting tools therefore still require idempotency and human
 approval. A distributed multi-host checkpoint store is not included.
+
+
+### Secure model tool calling
+
+Register only the functions an agent is allowed to invoke. Each tool can declare a JSON Schema argument contract. Tools that change external state should set requires_approval=True; without an approval handler that explicitly approves the call, the handler is never executed.
+
+```python
+from universal_agent_harness import ToolRegistry
+
+def publish_release(version: str) -> str:
+    return f"Release {version} published"
+
+tools = ToolRegistry(approval_handler=my_human_approval_flow)
+tools.register(
+    "publish_release",
+    publish_release,
+    description="Publish an approved release",
+    parameters={
+        "type": "object",
+        "properties": {"version": {"type": "string"}},
+        "required": ["version"],
+        "additionalProperties": False,
+    },
+    requires_approval=True,
+)
+```
+
+Groq receives these function definitions and can return tool calls. The runtime rejects unknown tools, missing or extra arguments, invalid primitive types, and unapproved side effects before invoking handlers. Approval is an application callback; the repository does not ship a UI or identity-backed approval service yet. Registered tools run inside the host process, so they must be narrowly scoped and independently sandboxed where necessary.
