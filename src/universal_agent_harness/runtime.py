@@ -234,6 +234,8 @@ class ToolRegistry:
                 "required": required, "additionalProperties": False,
             }
         _validate_schema_definition(parameters)
+        if name in self._tools:
+            raise ValueError(f"tool is already registered: {name}")
         definition = ToolDefinition(
             name=name, description=description or name.replace("_", " "),
             parameters=dict(parameters), requires_approval=requires_approval,
@@ -269,6 +271,14 @@ class ToolRegistry:
         if inspect.isawaitable(result):
             return await result
         return result
+
+    def merge(self, other: "ToolRegistry") -> tuple[str, ...]:
+        """Atomically add registrations from another registry without overwrites."""
+        duplicates = set(self._tools).intersection(other._tools)
+        if duplicates:
+            raise ValueError(f"tools already registered: {', '.join(sorted(duplicates))}")
+        self._tools.update(other._tools)
+        return tuple(sorted(other._tools))
 
     def names(self) -> tuple[str, ...]:
         return tuple(sorted(self._tools))
