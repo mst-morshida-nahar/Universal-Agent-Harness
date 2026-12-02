@@ -1,0 +1,634 @@
+{
+  "version": 1,
+  "description": "Explicit least-privilege permissions for all 100 catalog agents. Grants apply only to the two read-only GitHub adapter tools.",
+  "agents": {
+    "software-architect": {
+      "allowed_tools": [
+        "github_repo_metadata",
+        "github_read_file"
+      ],
+      "allowed_agents": [],
+      "max_delegation_depth": 0
+    },
+    "backend-engineer": {
+      "allowed_tools": [
+        "github_read_file"
+      ],
+      "allowed_agents": [],
+      "max_delegation_depth": 0
+    },
+    "frontend-engineer": {
+      "allowed_tools": [
+        "github_read_file"
+      ],
+      "allowed_agents": [],
+      "max_delegation_depth": 0
+    },
+    "fullstack-engineer": {
+      "allowed_tools": [
+        "github_read_file"
+      ],
+      "allowed_agents": [],
+      "max_delegation_depth": 0
+    },
+    "python-specialist": {
+      "allowed_tools": [
+        "github_read_file"
+      ],
+      "allowed_agents": [],
+      "max_delegation_depth": 0
+    },
+    "typescript-specialist": {
+      "allowed_tools": [
+        "github_read_file"
+      ],
+      "allowed_agents": [],
+      "max_delegation_depth": 0
+    },
+    "systems-programmer": {
+      "allowed_tools": [
+        "github_read_file"
+      ],
+      "allowed_agents": [],
+      "max_delegation_depth": 0
+    },
+    "mobile-engineer": {
+      "allowed_tools": [],
+      "allowed_agents": [],
+      "max_delegation_depth": 0
+    },
+    "game-developer": {
+      "allowed_tools": [],
+      "allowed_agents": [],
+      "max_delegation_depth": 0
+    },
+    "api-architect": {
+      "allowed_tools": [
+        "github_repo_metadata",
+        "github_read_file"
+      ],
+      "allowed_agents": [],
+      "max_delegation_depth": 0
+    },
+    "appsec-engineer": {
+      "allowed_tools": [
+        "github_read_file"
+      ],
+      "allowed_agents": [],
+      "max_delegation_depth": 0
+    },
+    "cloud-security-engineer": {
+      "allowed_tools": [
+        "github_read_file"
+      ],
+      "allowed_agents": [],
+      "max_delegation_depth": 0
+    },
+    "penetration-tester": {
+      "allowed_tools": [
+        "github_read_file"
+      ],
+      "allowed_agents": [],
+      "max_delegation_depth": 0
+    },
+    "incident-commander": {
+      "allowed_tools": [
+        "github_read_file"
+      ],
+      "allowed_agents": [],
+      "max_delegation_depth": 0
+    },
+    "digital-forensics-analyst": {
+      "allowed_tools": [
+        "github_read_file"
+      ],
+      "allowed_agents": [],
+      "max_delegation_depth": 0
+    },
+    "identity-specialist": {
+      "allowed_tools": [
+        "github_read_file"
+      ],
+      "allowed_agents": [],
+      "max_delegation_depth": 0
+    },
+    "supply-chain-defender": {
+      "allowed_tools": [
+        "github_read_file"
+      ],
+      "allowed_agents": [],
+      "max_delegation_depth": 0
+    },
+    "network-defender": {
+      "allowed_tools": [
+        "github_read_file"
+      ],
+      "allowed_agents": [],
+      "max_delegation_depth": 0
+    },
+    "privacy-engineer": {
+      "allowed_tools": [
+        "github_read_file"
+      ],
+      "allowed_agents": [],
+      "max_delegation_depth": 0
+    },
+    "malware-analyst": {
+      "allowed_tools": [
+        "github_read_file"
+      ],
+      "allowed_agents": [],
+      "max_delegation_depth": 0
+    },
+    "devops-engineer": {
+      "allowed_tools": [
+        "github_repo_metadata",
+        "github_read_file"
+      ],
+      "allowed_agents": [],
+      "max_delegation_depth": 0
+    },
+    "platform-engineer": {
+      "allowed_tools": [
+        "github_repo_metadata",
+        "github_read_file"
+      ],
+      "allowed_agents": [],
+      "max_delegation_depth": 0
+    },
+    "site-reliability-engineer": {
+      "allowed_tools": [
+        "github_repo_metadata",
+        "github_read_file"
+      ],
+      "allowed_agents": [],
+      "max_delegation_depth": 0
+    },
+    "kubernetes-operator": {
+      "allowed_tools": [
+        "github_read_file"
+      ],
+      "allowed_agents": [],
+      "max_delegation_depth": 0
+    },
+    "cloud-architect": {
+      "allowed_tools": [
+        "github_repo_metadata",
+        "github_read_file"
+      ],
+      "allowed_agents": [],
+      "max_delegation_depth": 0
+    },
+    "database-engineer": {
+      "allowed_tools": [
+        "github_repo_metadata",
+        "github_read_file"
+      ],
+      "allowed_agents": [],
+      "max_delegation_depth": 0
+    },
+    "data-engineer": {
+      "allowed_tools": [
+        "github_read_file"
+      ],
+      "allowed_agents": [],
+      "max_delegation_depth": 0
+    },
+    "analytics-engineer": {
+      "allowed_tools": [
+        "github_read_file"
+      ],
+      "allowed_agents": [],
+      "max_delegation_depth": 0
+    },
+    "data-scientist": {
+      "allowed_tools": [],
+      "allowed_agents": [],
+      "max_delegation_depth": 0
+    },
+    "machine-learning-engineer": {
+      "allowed_tools": [
+        "github_read_file"
+      ],
+      "allowed_agents": [],
+      "max_delegation_depth": 0
+    },
+    "deep-learning-engineer": {
+      "allowed_tools": [
+        "github_read_file"
+      ],
+      "allowed_agents": [],
+      "max_delegation_depth": 0
+    },
+    "llm-engineer": {
+      "allowed_tools": [
+        "github_read_file"
+      ],
+      "allowed_agents": [],
+      "max_delegation_depth": 0
+    },
+    "agent-orchestrator": {
+      "allowed_tools": [
+        "github_read_file"
+      ],
+      "allowed_agents": [],
+      "max_delegation_depth": 0
+    },
+    "rag-engineer": {
+      "allowed_tools": [
+        "github_read_file"
+      ],
+      "allowed_agents": [],
+      "max_delegation_depth": 0
+    },
+    "ai-safety-evaluator": {
+      "allowed_tools": [
+        "github_read_file"
+      ],
+      "allowed_agents": [],
+      "max_delegation_depth": 0
+    },
+    "computer-vision-engineer": {
+      "allowed_tools": [
+        "github_read_file"
+      ],
+      "allowed_agents": [],
+      "max_delegation_depth": 0
+    },
+    "nlp-engineer": {
+      "allowed_tools": [
+        "github_read_file"
+      ],
+      "allowed_agents": [],
+      "max_delegation_depth": 0
+    },
+    "robotics-engineer": {
+      "allowed_tools": [
+        "github_read_file"
+      ],
+      "allowed_agents": [],
+      "max_delegation_depth": 0
+    },
+    "agent-evaluator": {
+      "allowed_tools": [
+        "github_read_file"
+      ],
+      "allowed_agents": [],
+      "max_delegation_depth": 0
+    },
+    "prompt-engineer": {
+      "allowed_tools": [
+        "github_read_file"
+      ],
+      "allowed_agents": [],
+      "max_delegation_depth": 0
+    },
+    "blockchain-engineer": {
+      "allowed_tools": [
+        "github_read_file"
+      ],
+      "allowed_agents": [],
+      "max_delegation_depth": 0
+    },
+    "smart-contract-auditor": {
+      "allowed_tools": [
+        "github_read_file"
+      ],
+      "allowed_agents": [],
+      "max_delegation_depth": 0
+    },
+    "web3-infrastructure-engineer": {
+      "allowed_tools": [
+        "github_read_file"
+      ],
+      "allowed_agents": [],
+      "max_delegation_depth": 0
+    },
+    "fintech-strategist": {
+      "allowed_tools": [],
+      "allowed_agents": [],
+      "max_delegation_depth": 0
+    },
+    "banking-systems-specialist": {
+      "allowed_tools": [],
+      "allowed_agents": [],
+      "max_delegation_depth": 0
+    },
+    "payments-engineer": {
+      "allowed_tools": [
+        "github_read_file"
+      ],
+      "allowed_agents": [],
+      "max_delegation_depth": 0
+    },
+    "financial-analyst": {
+      "allowed_tools": [],
+      "allowed_agents": [],
+      "max_delegation_depth": 0
+    },
+    "risk-analyst": {
+      "allowed_tools": [],
+      "allowed_agents": [],
+      "max_delegation_depth": 0
+    },
+    "compliance-specialist": {
+      "allowed_tools": [],
+      "allowed_agents": [],
+      "max_delegation_depth": 0
+    },
+    "fraud-detection-analyst": {
+      "allowed_tools": [],
+      "allowed_agents": [],
+      "max_delegation_depth": 0
+    },
+    "product-manager": {
+      "allowed_tools": [],
+      "allowed_agents": [],
+      "max_delegation_depth": 0
+    },
+    "ux-researcher": {
+      "allowed_tools": [],
+      "allowed_agents": [],
+      "max_delegation_depth": 0
+    },
+    "ui-designer": {
+      "allowed_tools": [],
+      "allowed_agents": [],
+      "max_delegation_depth": 0
+    },
+    "technical-writer": {
+      "allowed_tools": [
+        "github_repo_metadata",
+        "github_read_file"
+      ],
+      "allowed_agents": [],
+      "max_delegation_depth": 0
+    },
+    "qa-engineer": {
+      "allowed_tools": [
+        "github_read_file"
+      ],
+      "allowed_agents": [],
+      "max_delegation_depth": 0
+    },
+    "performance-tester": {
+      "allowed_tools": [
+        "github_read_file"
+      ],
+      "allowed_agents": [],
+      "max_delegation_depth": 0
+    },
+    "accessibility-auditor": {
+      "allowed_tools": [
+        "github_read_file"
+      ],
+      "allowed_agents": [],
+      "max_delegation_depth": 0
+    },
+    "release-manager": {
+      "allowed_tools": [
+        "github_repo_metadata",
+        "github_read_file"
+      ],
+      "allowed_agents": [],
+      "max_delegation_depth": 0
+    },
+    "browser-automation-engineer": {
+      "allowed_tools": [
+        "github_read_file"
+      ],
+      "allowed_agents": [],
+      "max_delegation_depth": 0
+    },
+    "customer-journey-analyst": {
+      "allowed_tools": [],
+      "allowed_agents": [],
+      "max_delegation_depth": 0
+    },
+    "web-researcher": {
+      "allowed_tools": [
+        "github_repo_metadata"
+      ],
+      "allowed_agents": [],
+      "max_delegation_depth": 0
+    },
+    "competitive-intelligence-analyst": {
+      "allowed_tools": [
+        "github_repo_metadata"
+      ],
+      "allowed_agents": [],
+      "max_delegation_depth": 0
+    },
+    "scientific-literature-reviewer": {
+      "allowed_tools": [],
+      "allowed_agents": [],
+      "max_delegation_depth": 0
+    },
+    "learning-designer": {
+      "allowed_tools": [],
+      "allowed_agents": [],
+      "max_delegation_depth": 0
+    },
+    "adaptive-tutor": {
+      "allowed_tools": [],
+      "allowed_agents": [],
+      "max_delegation_depth": 0
+    },
+    "research-methodologist": {
+      "allowed_tools": [],
+      "allowed_agents": [],
+      "max_delegation_depth": 0
+    },
+    "policy-analyst": {
+      "allowed_tools": [],
+      "allowed_agents": [],
+      "max_delegation_depth": 0
+    },
+    "decision-scientist": {
+      "allowed_tools": [],
+      "allowed_agents": [],
+      "max_delegation_depth": 0
+    },
+    "knowledge-analyst": {
+      "allowed_tools": [],
+      "allowed_agents": [],
+      "max_delegation_depth": 0
+    },
+    "market-researcher": {
+      "allowed_tools": [],
+      "allowed_agents": [],
+      "max_delegation_depth": 0
+    },
+    "content-strategist": {
+      "allowed_tools": [],
+      "allowed_agents": [],
+      "max_delegation_depth": 0
+    },
+    "youtube-producer": {
+      "allowed_tools": [],
+      "allowed_agents": [],
+      "max_delegation_depth": 0
+    },
+    "social-media-strategist": {
+      "allowed_tools": [],
+      "allowed_agents": [],
+      "max_delegation_depth": 0
+    },
+    "conversion-copywriter": {
+      "allowed_tools": [],
+      "allowed_agents": [],
+      "max_delegation_depth": 0
+    },
+    "technical-seo-specialist": {
+      "allowed_tools": [],
+      "allowed_agents": [],
+      "max_delegation_depth": 0
+    },
+    "video-editor": {
+      "allowed_tools": [],
+      "allowed_agents": [],
+      "max_delegation_depth": 0
+    },
+    "audio-engineer": {
+      "allowed_tools": [],
+      "allowed_agents": [],
+      "max_delegation_depth": 0
+    },
+    "localization-specialist": {
+      "allowed_tools": [],
+      "allowed_agents": [],
+      "max_delegation_depth": 0
+    },
+    "brand-strategist": {
+      "allowed_tools": [],
+      "allowed_agents": [],
+      "max_delegation_depth": 0
+    },
+    "community-manager": {
+      "allowed_tools": [],
+      "allowed_agents": [],
+      "max_delegation_depth": 0
+    },
+    "customer-support-specialist": {
+      "allowed_tools": [],
+      "allowed_agents": [],
+      "max_delegation_depth": 0
+    },
+    "sales-engineer": {
+      "allowed_tools": [],
+      "allowed_agents": [],
+      "max_delegation_depth": 0
+    },
+    "crm-automation-specialist": {
+      "allowed_tools": [],
+      "allowed_agents": [],
+      "max_delegation_depth": 0
+    },
+    "technical-project-manager": {
+      "allowed_tools": [
+        "github_repo_metadata"
+      ],
+      "allowed_agents": [],
+      "max_delegation_depth": 0
+    },
+    "business-analyst": {
+      "allowed_tools": [],
+      "allowed_agents": [],
+      "max_delegation_depth": 0
+    },
+    "operations-researcher": {
+      "allowed_tools": [],
+      "allowed_agents": [],
+      "max_delegation_depth": 0
+    },
+    "supply-chain-analyst": {
+      "allowed_tools": [],
+      "allowed_agents": [],
+      "max_delegation_depth": 0
+    },
+    "hr-technology-specialist": {
+      "allowed_tools": [],
+      "allowed_agents": [],
+      "max_delegation_depth": 0
+    },
+    "technical-recruiter": {
+      "allowed_tools": [],
+      "allowed_agents": [],
+      "max_delegation_depth": 0
+    },
+    "contract-analyst": {
+      "allowed_tools": [],
+      "allowed_agents": [],
+      "max_delegation_depth": 0
+    },
+    "knowledge-management-architect": {
+      "allowed_tools": [],
+      "allowed_agents": [],
+      "max_delegation_depth": 0
+    },
+    "workflow-automation-architect": {
+      "allowed_tools": [],
+      "allowed_agents": [],
+      "max_delegation_depth": 0
+    },
+    "integration-engineer": {
+      "allowed_tools": [
+        "github_repo_metadata",
+        "github_read_file"
+      ],
+      "allowed_agents": [],
+      "max_delegation_depth": 0
+    },
+    "observability-engineer": {
+      "allowed_tools": [
+        "github_read_file"
+      ],
+      "allowed_agents": [],
+      "max_delegation_depth": 0
+    },
+    "reliability-analyst": {
+      "allowed_tools": [
+        "github_read_file"
+      ],
+      "allowed_agents": [],
+      "max_delegation_depth": 0
+    },
+    "technical-debt-strategist": {
+      "allowed_tools": [
+        "github_read_file"
+      ],
+      "allowed_agents": [],
+      "max_delegation_depth": 0
+    },
+    "legacy-modernization-architect": {
+      "allowed_tools": [
+        "github_read_file"
+      ],
+      "allowed_agents": [],
+      "max_delegation_depth": 0
+    },
+    "open-source-steward": {
+      "allowed_tools": [
+        "github_repo_metadata",
+        "github_read_file"
+      ],
+      "allowed_agents": [],
+      "max_delegation_depth": 0
+    },
+    "developer-advocate": {
+      "allowed_tools": [
+        "github_repo_metadata"
+      ],
+      "allowed_agents": [],
+      "max_delegation_depth": 0
+    },
+    "security-architect": {
+      "allowed_tools": [
+        "github_repo_metadata",
+        "github_read_file"
+      ],
+      "allowed_agents": [],
+      "max_delegation_depth": 0
+    }
+  }
+}
