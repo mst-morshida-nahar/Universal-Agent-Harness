@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "description": "Explicit least-privilege permissions for all 100 catalog agents. Grants apply only to the four read-only GitHub adapter tools.",
+  "description": "Explicit least-privilege permissions for all 100 catalog agents. Grants apply only to read-only GitHub and SQLite tools.",
   "agents": {
     "software-architect": {
       "allowed_tools": [
@@ -186,21 +186,24 @@
     "database-engineer": {
       "allowed_tools": [
         "github_repo_metadata",
-        "github_read_file"
+        "github_read_file",
+        "database_read_query"
       ],
       "allowed_agents": [],
       "max_delegation_depth": 0
     },
     "data-engineer": {
       "allowed_tools": [
-        "github_read_file"
+        "github_read_file",
+        "database_read_query"
       ],
       "allowed_agents": [],
       "max_delegation_depth": 0
     },
     "analytics-engineer": {
       "allowed_tools": [
-        "github_read_file"
+        "github_read_file",
+        "database_read_query"
       ],
       "allowed_agents": [],
       "max_delegation_depth": 0
