@@ -249,12 +249,12 @@ credential provider, permission-scoped, and tested independently before activati
 ## Read-only GitHub connector and 100-agent permission map
 
 The optional `GitHubReadOnlyAdapter` is bound to one configured `owner/repository`
-and exposes only `github_repo_metadata` and `github_read_file`. It uses GitHub's
+and exposes `github_repo_metadata`, `github_read_file`, `github_list_issues`, and `github_list_pull_requests`. It uses GitHub's
 REST API over HTTPS with GET requests only. Public repositories work without a
 token; private repository access requires `GITHUB_TOKEN` in the host environment
 or an injected credential provider. Credentials are never stored in the repository,
 included in tool results, or written to audit details. File reads are limited to
-safe repository-relative UTF-8 paths and a 1 MB response limit.
+safe repository-relative UTF-8 paths and a 1 MB response limit. Issue and pull-request listings accept only `open`, `closed`, or `all` states and a bounded page size of 1–100; issue results exclude pull-request duplicates.
 
 ```python
 from universal_agent_harness import (
@@ -274,7 +274,7 @@ policy = load_agent_permission_policy()
 `config/agent-permissions.json` contains an explicit record for each of the
 100 catalog agents. Tool grants are least-privilege: most agents receive no
 GitHub tools; selected engineering, security, research, and stewardship roles
-receive only the read operations they need. Delegation is disabled by default.
+receive only the read operations they need. Seven engineering, release, and security roles also receive issue and pull-request listing access. Delegation is disabled by default.
 The loader rejects missing/unknown agent records and unknown tool names rather
 than silently broadening access. The configuration grants no write, issue
 mutation, pull-request mutation, merge, shell, or arbitrary network capability.
