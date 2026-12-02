@@ -132,3 +132,26 @@ def test_tool_schema_rejects_unknown_json_schema_type():
             lambda: None,
             parameters={"type": "javascript", "properties": {}},
         )
+
+
+
+def test_denied_approval_never_invokes_side_effecting_handler():
+    executed = []
+    tools = ToolRegistry(approval_handler=lambda call, definition: False)
+    tools.register(
+        "deploy_production",
+        lambda environment: executed.append(environment),
+        description="Deploy to production",
+        parameters={
+            "type": "object",
+            "properties": {"environment": {"type": "string"}},
+            "required": ["environment"],
+            "additionalProperties": False,
+        },
+        requires_approval=True,
+    )
+    with pytest.raises(ToolApprovalRequired):
+        asyncio.run(tools.execute(
+            ToolCall("c2", "deploy_production", {"environment": "production"})
+        ))
+    assert executed == []
