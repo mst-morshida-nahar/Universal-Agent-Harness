@@ -229,11 +229,13 @@ class AgentDelegator:
     def __init__(
         self, registry: UniversalAgentRegistry, policy: AgentPermissionPolicy,
         message_bus: PersistentMessageBus, audit: AuditTrail,
+        agent_service: Any | None = None,
     ) -> None:
         self.registry = registry
         self.policy = policy
         self.message_bus = message_bus
         self.audit = audit
+        self.agent_service = agent_service
 
     def delegate(
         self, *, sender: str, recipient: str, objective: str,
@@ -275,3 +277,60 @@ class AgentDelegator:
             details={"message_id": message.message_id, "depth": depth},
         )
         return message
+
+    async def delegate_and_run(
+        self, *, sender: str, recipient: str, objective: str,
+        correlation_id: str, depth: int, max_steps: int = 8,
+    ) -> AgentMessage:
+        """Execute an approved handoff and return a correlated result message.
+
+        The target must also exist in the injected AgentService catalog. The
+        durable task is claimed before execution and acknowledged after a result
+        or failure event has been recorded.
+        """
+        if self.agent_service is None:
+            raise RuntimeError("delegate_and_run requires an AgentService")
+        if max_steps < 1:
+            raise ValueError("max_steps must be at least 1")
+        task = self.delegate(
+            sender=sender, recipient=recipient, objective=objective,
+            correlation_id=correlation_id, depth=depth,
+        )
+        worker_id = f"delegation-{task.message_id}"
+        claimed = self.message_bus.claim_message(task.message_id, worker_id=worker_id)
+        if claimed is None:
+            raise RuntimeError("delegated task could not be claimed")
+        try:
+            result = await self.agent_service.run(
+                recipient, objective, max_steps=max_steps
+            )
+        except Exception as exc:
+            self.message_bus.send(
+                sender=recipient, recipient=sender, kind="event",
+                payload={"status": "failed", "error_type": type(exc).__name__},
+                correlation_id=correlation_id,
+            )
+            self.audit.record(
+                actor=sender, action=f"delegate_run:{recipient}", decision="failed",
+                correlation_id=correlation_id,
+                details={"task_message_id": task.message_id, "error_type": type(exc).__name__},
+            )
+            self.message_bus.acknowledge(task.message_id, worker_id=worker_id)
+            raise
+        response = self.message_bus.send(
+            sender=recipient, recipient=sender, kind="result",
+            payload={"content": result.content, "model_steps": result.steps},
+            correlation_id=correlation_id,
+        )
+        if not self.message_bus.acknowledge(task.message_id, worker_id=worker_id):
+            raise RuntimeError("delegated task could not be acknowledged")
+        self.audit.record(
+            actor=sender, action=f"delegate_run:{recipient}", decision="allowed",
+            correlation_id=correlation_id,
+            details={
+                "task_message_id": task.message_id,
+                "result_message_id": response.message_id,
+                "model_steps": result.steps,
+            },
+        )
+        return response
