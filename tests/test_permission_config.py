@@ -10,13 +10,15 @@ from universal_agent_harness.permission_config import load_agent_permission_poli
 def test_permission_map_covers_all_100_agents_with_least_privilege_defaults():
     policy = load_agent_permission_policy()
     assert policy.profile_for("software-architect").allowed_tools == frozenset({
-        "github_repo_metadata", "github_read_file"
+        "github_repo_metadata", "github_read_file",
+        "github_list_issues", "github_list_pull_requests",
     })
     assert policy.profile_for("youtube-producer").allowed_tools == frozenset()
     assert policy.profile_for("youtube-producer").allowed_agents == frozenset()
     assert policy.profile_for("youtube-producer").max_delegation_depth == 0
     assert policy.profile_for("security-architect").allowed_tools == frozenset({
-        "github_repo_metadata", "github_read_file"
+        "github_repo_metadata", "github_read_file",
+        "github_list_issues", "github_list_pull_requests",
     })
 
 
