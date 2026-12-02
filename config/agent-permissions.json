@@ -1,11 +1,13 @@
 {
   "version": 1,
-  "description": "Explicit least-privilege permissions for all 100 catalog agents. Grants apply only to the two read-only GitHub adapter tools.",
+  "description": "Explicit least-privilege permissions for all 100 catalog agents. Grants apply only to the four read-only GitHub adapter tools.",
   "agents": {
     "software-architect": {
       "allowed_tools": [
         "github_repo_metadata",
-        "github_read_file"
+        "github_read_file",
+        "github_list_issues",
+        "github_list_pull_requests"
       ],
       "allowed_agents": [],
       "max_delegation_depth": 0
@@ -143,7 +145,9 @@
     "devops-engineer": {
       "allowed_tools": [
         "github_repo_metadata",
-        "github_read_file"
+        "github_read_file",
+        "github_list_issues",
+        "github_list_pull_requests"
       ],
       "allowed_agents": [],
       "max_delegation_depth": 0
@@ -388,7 +392,9 @@
     "release-manager": {
       "allowed_tools": [
         "github_repo_metadata",
-        "github_read_file"
+        "github_read_file",
+        "github_list_issues",
+        "github_list_pull_requests"
       ],
       "allowed_agents": [],
       "max_delegation_depth": 0
@@ -526,7 +532,9 @@
     },
     "technical-project-manager": {
       "allowed_tools": [
-        "github_repo_metadata"
+        "github_repo_metadata",
+        "github_list_issues",
+        "github_list_pull_requests"
       ],
       "allowed_agents": [],
       "max_delegation_depth": 0
@@ -574,7 +582,9 @@
     "integration-engineer": {
       "allowed_tools": [
         "github_repo_metadata",
-        "github_read_file"
+        "github_read_file",
+        "github_list_issues",
+        "github_list_pull_requests"
       ],
       "allowed_agents": [],
       "max_delegation_depth": 0
@@ -610,7 +620,9 @@
     "open-source-steward": {
       "allowed_tools": [
         "github_repo_metadata",
-        "github_read_file"
+        "github_read_file",
+        "github_list_issues",
+        "github_list_pull_requests"
       ],
       "allowed_agents": [],
       "max_delegation_depth": 0
@@ -625,7 +637,9 @@
     "security-architect": {
       "allowed_tools": [
         "github_repo_metadata",
-        "github_read_file"
+        "github_read_file",
+        "github_list_issues",
+        "github_list_pull_requests"
       ],
       "allowed_agents": [],
       "max_delegation_depth": 0
