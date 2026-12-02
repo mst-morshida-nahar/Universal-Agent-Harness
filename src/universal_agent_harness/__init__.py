@@ -7,12 +7,14 @@ from .gateway import ModelGateway, ModelRoute, ModelRouteNotFound
 from .governance import AgentDelegator, AgentPermissionPolicy, AuditEvent, AuditTrail, GovernedToolExecutor, PermissionDenied, PermissionProfile
 from .github_adapter import CredentialProvider, GitHubAPIError, GitHubReadOnlyAdapter, InvalidRepository, UnsafeRepositoryPath
 from .permission_config import load_agent_permission_policy
+from .sqlite_adapter import ReadOnlySQLiteAdapter, SQLiteReadOnlyError
 from .groq_provider import GroqProvider, MissingProviderCredentials, ProviderSDKMissing
 from .orchestrator import DynamicWorkflowPlanner, AgentOrchestrator, WorkflowPlan, WorkflowResult, WorkflowStep, WorkflowStepResult, secure_software_delivery_workflow
 from .runtime import AgentRequest, AgentResult, AgentRuntime, MaxStepsExceeded, Message, ModelProvider, ModelResponse, ProviderNotFound, ProviderRegistry, RuntimeErrorBase, ToolApprovalRequired, ToolArgumentError, ToolCall, ToolDefinition, ToolNotFound, ToolRegistry
 __all__ = [
  "AdapterAlreadyRegistered","AdapterNotFound","PluginAdapterRegistry","ToolAdapter",
  "CredentialProvider","GitHubAPIError","GitHubReadOnlyAdapter","InvalidRepository","UnsafeRepositoryPath","load_agent_permission_policy",
+ "ReadOnlySQLiteAdapter","SQLiteReadOnlyError",
  "AgentCatalog","AgentCatalogError","DynamicWorkflowPlanner","AgentIdentity","AgentMessage","AgentNotFound","AgentOrchestrator","AgentProfile",
  "AgentDelegator","AgentPermissionPolicy","AuditEvent","AuditTrail","GovernedToolExecutor","PermissionDenied","PermissionProfile",
  "AgentRequest","AgentResult","AgentRuntime","AgentService","GroqProvider","MaxStepsExceeded",
