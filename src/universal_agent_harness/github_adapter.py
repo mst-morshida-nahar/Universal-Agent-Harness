@@ -189,7 +189,7 @@ class GitHubReadOnlyAdapter:
             raise GitHubAPIError(None, "GitHub issues response is invalid")
         return [
             self._summary(item) for item in data
-            if isinstance(item, Mapping) and "pull_request" not in item
+            if isinstance(item, Mapping) and not item.get("pull_request")
         ]
 
     def _list_pull_requests(self, state: str = "open", per_page: int = 30) -> list[dict[str, Any]]:
