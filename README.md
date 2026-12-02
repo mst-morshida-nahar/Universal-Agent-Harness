@@ -184,3 +184,63 @@ cryptographic tamper-proof ledger, or operating-system sandbox. Keep profiles
 minimal, keep approval gates on external side effects, and protect the SQLite
 database with appropriate filesystem permissions. Agent profiles do not create
 independent trained models; model/provider capacity is still shared by the runtime.
+
+
+## Native runtime governance
+
+Per-agent permissions can now be enforced by the core `AgentRuntime`, rather than
+relying on callers to remember to wrap each tool invocation. Supply both an
+`AgentPermissionPolicy` and an `AuditTrail`, then identify the calling specialist
+on every request:
+
+```python
+from universal_agent_harness import (
+    AgentPermissionPolicy, AgentRequest, AgentRuntime, AuditTrail,
+    PermissionProfile, ProviderRegistry, ToolRegistry,
+)
+
+policy = AgentPermissionPolicy({
+    "software-architect": PermissionProfile(
+        allowed_tools=frozenset({"repo_search"}),
+    ),
+})
+runtime = AgentRuntime(
+    providers=ProviderRegistry(),
+    tools=ToolRegistry(),
+    permission_policy=policy,
+    audit_trail=AuditTrail(".agent_fabric/governance.sqlite3"),
+)
+request = AgentRequest(
+    provider="groq", model="configured-model", messages=(),
+    agent_id="software-architect", correlation_id="work-123",
+)
+# await runtime.run(request)
+```
+
+When governance is enabled, a missing or unknown agent identity fails closed.
+Only tools in that agent's allow-list are advertised to the model. A model-requested
+tool outside the allow-list is rejected before the handler can run, and decisions
+are written to the audit trail. Configure policy and audit together; partial
+configuration is rejected. Existing ungovened runtime usage remains supported for
+backward compatibility, so production deployments should explicitly enable governance.
+
+## Plugin and connector adapter boundary
+
+`PluginAdapterRegistry` provides an explicit registration and mount boundary for
+connector adapters. Adapters implement `ToolAdapter` and register narrowly scoped
+functions into a staging registry. The staged set is merged atomically into the
+shared tool registry; duplicate tool names and repeated mounts are rejected.
+
+```python
+from universal_agent_harness import PluginAdapterRegistry, ToolRegistry
+
+tools = ToolRegistry()
+adapters = PluginAdapterRegistry(tools)
+adapters.register(my_github_adapter)  # explicit allow-list registration
+mounted_tools = adapters.mount("github-readonly")  # deliberate activation
+```
+
+The core defines the adapter contract only. It does not automatically connect to
+GitHub, browsers, databases, or third-party accounts, and it does not store connector
+credentials. Each real adapter must be implemented, authenticated through a secure
+credential provider, permission-scoped, and tested independently before activation.
