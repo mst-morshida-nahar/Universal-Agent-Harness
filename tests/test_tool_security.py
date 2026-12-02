@@ -44,7 +44,7 @@ def test_runtime_advertises_registered_tool_schema_to_provider():
         provider="test", model="mock", messages=(),
     )))
     assert result.content == "done"
-    assert provider.advertised_tools == [{
+    assert provider.advertised_tools == [({
         "type": "function",
         "function": {
             "name": "lookup_account",
@@ -56,7 +56,7 @@ def test_runtime_advertises_registered_tool_schema_to_provider():
                 "additionalProperties": False,
             },
         },
-    }]
+    },)]
 
 
 def test_runtime_rejects_invalid_tool_arguments_before_handler_runs():
