@@ -42,6 +42,7 @@ class AgentCapabilityMatcher:
         for agent in self.registry.all():
             weighted = (
                 (agent.specialist_skills, 5),
+                ((agent.name,), 7),
                 ((agent.domain,), 4),
                 (agent.core_skills, 2),
                 ((agent.mission,), 1),
