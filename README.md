@@ -340,3 +340,9 @@ success/failure is audited with the workflow correlation ID. Existing callers th
 not configure governance retain backward-compatible behavior. Plan review is an
 independent model pass, not a substitute for human approval of external side effects;
 tool-level approval and allow-lists remain mandatory.
+
+### Iterative specialist work review
+
+`AgentWorkReviewLoop` adds a bounded worker → independent reviewer → revision cycle for a single specialist deliverable. The reviewer must return strict JSON with an approval boolean, findings, and revision instructions. Rejected work is sent back to the worker with the review feedback; malformed review output fails closed. The default budget is three iterations and the hard maximum is five. If the budget is exhausted, the result is explicitly returned with `approved=False` and the remaining findings; callers must not treat it as accepted. Each review verdict and execution failure can be recorded in the append-only audit trail with a correlation ID.
+
+This loop is a quality-control primitive, not a security sandbox: the configured worker still has only the tools and permissions granted by its `AgentRuntime`. Keep write-capable or external side-effect tools behind existing allow-lists and human approval gates. The reviewer is instructed not to execute tools or modify the artifact.
