@@ -1335,13 +1335,15 @@ class AgentRecoveryEngine:
             raise ValueError("step_timeout must be positive or None")
         if not isinstance(security_reviewer, str) or not isinstance(qa_reviewer, str):
             raise ValueError("security_reviewer and qa_reviewer are required")
-        if security_reviewer == qa_reviewer:
-            raise ValueError("security and QA reviewers must be distinct")
+        if security_reviewer == qa_reviewer or failed_step.agent in {security_reviewer, qa_reviewer}:
+            raise ValueError("failed specialist, security reviewer, and QA reviewer must be distinct")
         if not isinstance(failure, self.RETRYABLE):
             raise ValueError(f"failure type {type(failure).__name__} is not eligible for recovery")
 
         correlation_id = correlation_id or str(uuid.uuid4())
         reviewers = (security_reviewer, qa_reviewer)
+        if failed_step.agent not in self._registered:
+            raise ValueError("failed specialist must be registered")
         if any(agent not in self._registered for agent in reviewers):
             raise ValueError("security and QA reviewers must be registered")
         candidates = tuple(
@@ -1365,6 +1367,14 @@ class AgentRecoveryEngine:
             )
 
         self._authorize((*candidates, *reviewers), correlation_id, failed_step.id)
+        if self.audit_trail is not None:
+            self.audit_trail.record(
+                actor="agent-recovery", action=f"recovery_started:{failed_step.id}",
+                decision="allowed", correlation_id=correlation_id,
+                details={"failure_type": type(failure).__name__,
+                         "original_agent": failed_step.agent,
+                         "candidate_count": len(candidates)},
+            )
         context = "\\n\\n".join(
             f"Checkpoint dependency {item.step_id} ({item.agent}):\\n{item.content[:6000]}"
             for item in (dependency_results or {}).values()
