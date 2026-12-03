@@ -59,24 +59,24 @@ def test_recovery_uses_alternate_specialist_and_requires_both_revalidations(tmp_
     result = asyncio.run(engine.recover_step(
         step, objective="Build secure API", failure=TimeoutError("provider timeout"),
         dependency_results=dependencies,
-        security_reviewer="security-engineer", qa_reviewer="qa-engineer",
+        security_reviewer="security-architect", qa_reviewer="qa-engineer",
     ))
 
     assert result.recovered is True
     assert result.approved is True
     assert result.step.agent != "backend-engineer"
     assert result.step.content.startswith("recovered by ")
-    assert result.validations == ("security-engineer", "qa-engineer")
+    assert result.validations == ("security-architect", "qa-engineer")
     assert any("approved API design" in task for _, task in service.calls)
     assert [name for name, task in service.calls if "independent recovery validation" in task] == [
-        "security-engineer", "qa-engineer"
+        "security-architect", "qa-engineer"
     ]
 
 
 def test_recovery_moves_to_next_specialist_after_transient_alternate_failure(tmp_path):
     registry = UniversalAgentRegistry.load()
     step = WorkflowStep("implementation", "backend-engineer", "Implement the API")
-    excluded = {"backend-engineer", "security-engineer", "qa-engineer"}
+    excluded = {"backend-engineer", "security-architect", "qa-engineer"}
     candidates = [
         match.agent.slug for match in AgentCapabilityMatcher(registry).rank(
             "Build secure API Implement the API", limit=len(registry)
@@ -87,7 +87,7 @@ def test_recovery_moves_to_next_specialist_after_transient_alternate_failure(tmp
 
     result = asyncio.run(engine.recover_step(
         step, objective="Build secure API", failure=TimeoutError("provider timeout"),
-        security_reviewer="security-engineer", qa_reviewer="qa-engineer",
+        security_reviewer="security-architect", qa_reviewer="qa-engineer",
         max_attempts=2,
     ))
 
@@ -113,7 +113,7 @@ def test_recovery_fails_closed_when_any_revalidation_rejects(tmp_path):
     result = asyncio.run(engine.recover_step(
         WorkflowStep("implementation", "backend-engineer", "Implement the API"),
         objective="Build secure API", failure=ConnectionError("temporary"),
-        security_reviewer="security-engineer", qa_reviewer="qa-engineer",
+        security_reviewer="security-architect", qa_reviewer="qa-engineer",
     ))
     assert result.recovered is True
     assert result.approved is False
@@ -125,7 +125,7 @@ def test_recovery_does_not_retry_non_retryable_failure(tmp_path):
         asyncio.run(engine.recover_step(
             WorkflowStep("implementation", "backend-engineer", "Implement the API"),
             objective="Build secure API", failure=ValueError("invalid output"),
-            security_reviewer="security-engineer", qa_reviewer="qa-engineer",
+            security_reviewer="security-architect", qa_reviewer="qa-engineer",
         ))
     assert service.calls == []
 
@@ -133,7 +133,7 @@ def test_recovery_does_not_retry_non_retryable_failure(tmp_path):
 def test_recovery_permission_denial_fails_closed_before_agent_runs(tmp_path):
     policy = AgentPermissionPolicy({
         "software-architect": PermissionProfile(
-            allowed_agents=frozenset({"security-engineer", "qa-engineer"}),
+            allowed_agents=frozenset({"security-architect", "qa-engineer"}),
             max_delegation_depth=1,
         )
     })
@@ -142,7 +142,7 @@ def test_recovery_permission_denial_fails_closed_before_agent_runs(tmp_path):
         asyncio.run(engine.recover_step(
             WorkflowStep("implementation", "backend-engineer", "Implement the API"),
             objective="Build secure API", failure=TimeoutError("temporary"),
-            security_reviewer="security-engineer", qa_reviewer="qa-engineer",
+            security_reviewer="security-architect", qa_reviewer="qa-engineer",
         ))
     assert service.calls == []
     assert any(event.decision == "denied" for event in audit.list_events())
@@ -154,7 +154,7 @@ def test_recovery_attempt_budget_is_hard_bounded(tmp_path):
         asyncio.run(engine.recover_step(
             WorkflowStep("implementation", "backend-engineer", "Implement the API"),
             objective="Build secure API", failure=TimeoutError("temporary"),
-            security_reviewer="security-engineer", qa_reviewer="qa-engineer",
+            security_reviewer="security-architect", qa_reviewer="qa-engineer",
             max_attempts=99,
         ))
     assert service.calls == []
