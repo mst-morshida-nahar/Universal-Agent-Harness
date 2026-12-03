@@ -49,12 +49,14 @@ class AgentCapabilityMatcher:
             score = 0
             capabilities: list[str] = []
             for values, weight in weighted:
+                group_overlap: set[str] = set()
                 for value in values:
                     overlap = query_tokens & self._tokens(value)
                     if overlap:
-                        score += weight * len(overlap)
+                        group_overlap.update(overlap)
                         if value not in capabilities:
                             capabilities.append(value)
+                score += weight * len(group_overlap)
             if score:
                 matches.append(AgentMatch(
                     agent=agent,
