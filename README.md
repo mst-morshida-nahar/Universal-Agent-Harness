@@ -295,3 +295,48 @@ This is an application tool, not a general SQL console. Keep the database file p
 ## Credential source
 
 EnvironmentCredentialProvider reads a single explicitly named environment variable on demand and returns no value when it is unset. GitHubReadOnlyAdapter uses GITHUB_TOKEN through this provider by default; tests and deployments may inject another callable provider. Secret values are not written to config files, tool outputs, or adapter logs. Configure credentials in the host's secret/environment manager, never in source control.
+
+## Dynamic multi-agent collaboration
+
+The dynamic collaboration layer extends the DAG orchestrator instead of replacing it.
+`AgentCapabilityMatcher` ranks specialists from the canonical 100-agent registry using
+declared domains, missions, and specialist/shared skills. Ranking is deterministic and
+returns explainable matched capabilities; it is a recommendation layer, not a claim that
+a model has independently verified expertise.
+
+`DynamicWorkflowPlanner` can include those capability matches in its planning context.
+A separate reviewer agent can be required with `require_review=True`; the reviewer must
+return a strict approval verdict and findings before the plan is returned. Rejected or
+malformed reviews fail closed. Planning and review decisions can be written to the
+append-only audit trail.
+
+The orchestrator can additionally enforce delegation policy before any specialist runs:
+
+```python
+from universal_agent_harness import (
+    AgentOrchestrator, AgentPermissionPolicy, AuditTrail, PermissionProfile,
+)
+
+policy = AgentPermissionPolicy({
+    "software-architect": PermissionProfile(
+        allowed_agents=frozenset({"backend-engineer", "qa-engineer"}),
+        max_delegation_depth=1,
+    ),
+})
+audit = AuditTrail(".agent_fabric/governance.sqlite3")
+orchestrator = AgentOrchestrator(
+    agent_service=agent_service,
+    message_bus=message_bus,
+    permission_policy=policy,
+    audit_trail=audit,
+    delegating_agent="software-architect",
+)
+# A plan is rejected before execution if any target specialist is not allow-listed.
+```
+
+Governed orchestration requires both the policy and audit trail plus an explicit
+delegating agent. Each planned delegation is checked before work starts, and step
+success/failure is audited with the workflow correlation ID. Existing callers that do
+not configure governance retain backward-compatible behavior. Plan review is an
+independent model pass, not a substitute for human approval of external side effects;
+tool-level approval and allow-lists remain mandatory.
