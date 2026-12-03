@@ -3,11 +3,66 @@ from __future__ import annotations
 
 import asyncio
 import json
+import re
 import uuid
 from dataclasses import dataclass
 
 from .agent_fabric import PersistentMessageBus
+from .agent_registry import AgentIdentity, UniversalAgentRegistry
 from .agents import AgentService
+from .governance import AgentPermissionPolicy, AuditTrail, PermissionDenied
+
+
+@dataclass(frozen=True, slots=True)
+class AgentMatch:
+    """One deterministic specialist capability match."""
+
+    agent: AgentIdentity
+    score: int
+    matched_capabilities: tuple[str, ...]
+
+
+class AgentCapabilityMatcher:
+    """Rank registered specialists using their declared domains and skill bundles."""
+
+    def __init__(self, registry: UniversalAgentRegistry) -> None:
+        self.registry = registry
+
+    @staticmethod
+    def _tokens(value: str) -> set[str]:
+        return set(re.findall(r"[a-z0-9]+", value.casefold().replace("_", " ")))
+
+    def rank(self, query: str, *, limit: int = 5) -> tuple[AgentMatch, ...]:
+        if not isinstance(query, str) or not query.strip():
+            raise ValueError("query cannot be empty")
+        if not isinstance(limit, int) or isinstance(limit, bool) or limit < 1:
+            raise ValueError("limit must be a positive integer")
+        query_tokens = self._tokens(query)
+        matches: list[AgentMatch] = []
+        for agent in self.registry.all():
+            weighted = (
+                (agent.specialist_skills, 5),
+                ((agent.domain,), 4),
+                (agent.core_skills, 2),
+                ((agent.mission,), 1),
+            )
+            score = 0
+            capabilities: list[str] = []
+            for values, weight in weighted:
+                for value in values:
+                    overlap = query_tokens & self._tokens(value)
+                    if overlap:
+                        score += weight * len(overlap)
+                        if value not in capabilities:
+                            capabilities.append(value)
+            if score:
+                matches.append(AgentMatch(
+                    agent=agent,
+                    score=score,
+                    matched_capabilities=tuple(capabilities),
+                ))
+        matches.sort(key=lambda item: (-item.score, item.agent.slug))
+        return tuple(matches[:limit])
 
 
 @dataclass(frozen=True, slots=True)
@@ -52,9 +107,16 @@ class DynamicWorkflowPlanner:
     """
 
     def __init__(
-        self, *, agent_service: AgentService, planner_agent: str | None = None
+        self, *, agent_service: AgentService, planner_agent: str | None = None,
+        registry: UniversalAgentRegistry | None = None,
+        reviewer_agent: str | None = None,
+        audit_trail: AuditTrail | None = None,
     ) -> None:
         self.agent_service = agent_service
+        self.registry = registry
+        self.matcher = AgentCapabilityMatcher(registry) if registry is not None else None
+        self.reviewer_agent = reviewer_agent
+        self.audit_trail = audit_trail
         registered = set(agent_service.catalog.names())
         selected = planner_agent or (
             "planner" if "planner" in registered else "software-architect"
@@ -62,6 +124,67 @@ class DynamicWorkflowPlanner:
         if selected not in registered:
             raise ValueError(f"planner agent is not registered: {selected}")
         self.planner_agent = selected
+        if reviewer_agent is not None and reviewer_agent not in registered:
+            raise ValueError(f"reviewer agent is not registered: {reviewer_agent}")
+
+    def recommend_agents(self, task: str, *, limit: int = 5) -> tuple[AgentMatch, ...]:
+        """Return deterministic specialist candidates for a task description."""
+        if self.matcher is None:
+            raise ValueError("recommend_agents requires a UniversalAgentRegistry")
+        registered = set(self.agent_service.catalog.names())
+        return tuple(
+            match for match in self.matcher.rank(task, limit=max(limit, len(self.registry)))
+            if match.agent.slug in registered
+        )[:limit]
+
+    async def _review_plan(
+        self, plan: WorkflowPlan, objective: str, *, max_model_steps: int,
+        correlation_id: str,
+    ) -> None:
+        if self.reviewer_agent is None:
+            raise ValueError("reviewer agent must be configured when plan review is required")
+        review_prompt = (
+            "Independently review this proposed multi-agent workflow for completeness, "
+            "safe task boundaries, missing security/quality checks, and dependency order. "
+            "Do not execute any task. Return ONLY JSON with exactly this shape: "
+            '{"approved":true,"findings":[]}. approved must be a boolean and findings '
+            "must be an array of concise strings. Reject plans with material gaps.\\n"
+            f"Objective: {objective}\\nPlan: "
+            + json.dumps({
+                "name": plan.name,
+                "steps": [
+                    {"id": step.id, "agent": step.agent, "task": step.task,
+                     "depends_on": list(step.depends_on)}
+                    for step in plan.steps
+                ],
+            }, sort_keys=True)
+        )
+        try:
+            response = await self.agent_service.run(
+                self.reviewer_agent, review_prompt, max_steps=max_model_steps
+            )
+            payload = json.loads(response.content)
+            if (not isinstance(payload, dict) or set(payload) != {"approved", "findings"}
+                    or not isinstance(payload["approved"], bool)
+                    or not isinstance(payload["findings"], list)
+                    or any(not isinstance(item, str) for item in payload["findings"])):
+                raise ValueError("reviewer must return approved boolean and string findings")
+            if not payload["approved"]:
+                raise ValueError("workflow plan review rejected: " + "; ".join(payload["findings"]))
+        except Exception as exc:
+            if self.audit_trail is not None:
+                self.audit_trail.record(
+                    actor=self.reviewer_agent, action="workflow_plan_review",
+                    decision="denied", correlation_id=correlation_id,
+                    details={"error_type": type(exc).__name__},
+                )
+            raise
+        if self.audit_trail is not None:
+            self.audit_trail.record(
+                actor=self.reviewer_agent, action="workflow_plan_review",
+                decision="allowed", correlation_id=correlation_id,
+                details={"finding_count": len(payload["findings"])},
+            )
 
     async def create_plan(
         self,
@@ -69,6 +192,7 @@ class DynamicWorkflowPlanner:
         *,
         max_plan_steps: int = 12,
         max_model_steps: int = 8,
+        require_review: bool = False,
     ) -> WorkflowPlan:
         if not objective.strip():
             raise ValueError("objective cannot be empty")
@@ -76,6 +200,17 @@ class DynamicWorkflowPlanner:
             raise ValueError("max_plan_steps must be at least 1")
         if max_model_steps < 1:
             raise ValueError("max_model_steps must be at least 1")
+        if require_review and self.reviewer_agent is None:
+            raise ValueError("reviewer agent must be configured when plan review is required")
+        planning_id = str(uuid.uuid4())
+        capability_context = ""
+        if self.matcher is not None:
+            recommendations = self.recommend_agents(objective, limit=8)
+            capability_context = "\\nSpecialist capability matches for this objective:\\n" + "\\n".join(
+                f"- {item.agent.slug}: {item.agent.domain}; skills: "
+                f"{', '.join(item.agent.specialist_skills)}; score={item.score}"
+                for item in recommendations
+            )
 
         prompt = (
             "Create a minimal dependency-aware workflow for the objective below. "
@@ -134,6 +269,18 @@ class DynamicWorkflowPlanner:
 
         plan = WorkflowPlan(name=payload["name"].strip(), steps=tuple(steps))
         AgentOrchestrator._execution_layers(plan)
+        if require_review:
+            await self._review_plan(
+                plan, objective, max_model_steps=max_model_steps,
+                correlation_id=planning_id,
+            )
+        if self.audit_trail is not None:
+            self.audit_trail.record(
+                actor=self.planner_agent, action="workflow_plan", decision="allowed",
+                correlation_id=planning_id,
+                details={"workflow": plan.name, "step_count": len(plan.steps),
+                         "reviewed": require_review},
+            )
         return plan
 
 
@@ -146,12 +293,24 @@ class AgentOrchestrator:
         agent_service: AgentService,
         message_bus: PersistentMessageBus,
         worker_id: str = "uah-orchestrator",
+        permission_policy: AgentPermissionPolicy | None = None,
+        audit_trail: AuditTrail | None = None,
+        delegating_agent: str | None = None,
+        delegation_depth: int = 1,
     ) -> None:
         if not worker_id.strip():
             raise ValueError("worker_id cannot be empty")
         self.agent_service = agent_service
         self.message_bus = message_bus
         self.worker_id = worker_id
+        if (permission_policy is None) != (audit_trail is None):
+            raise ValueError("permission_policy and audit_trail must be configured together")
+        if permission_policy is not None and (not delegating_agent or delegation_depth < 1):
+            raise ValueError("delegating_agent and positive delegation_depth are required with governance")
+        self.permission_policy = permission_policy
+        self.audit_trail = audit_trail
+        self.delegating_agent = delegating_agent
+        self.delegation_depth = delegation_depth
 
     @staticmethod
     def _execution_layers(plan: WorkflowPlan) -> tuple[tuple[WorkflowStep, ...], ...]:
@@ -239,6 +398,12 @@ class AgentOrchestrator:
                 if step_timeout is not None else await operation
             )
         except Exception as exc:
+            if self.audit_trail is not None:
+                self.audit_trail.record(
+                    actor=step.agent, action=f"workflow_step:{step.id}",
+                    decision="failed", correlation_id=correlation_id,
+                    details={"error_type": type(exc).__name__},
+                )
             self.message_bus.send(
                 sender=step.agent,
                 recipient=self.worker_id,
@@ -269,6 +434,12 @@ class AgentOrchestrator:
             },
             correlation_id=correlation_id,
         )
+        if self.audit_trail is not None:
+            self.audit_trail.record(
+                actor=step.agent, action=f"workflow_step:{step.id}",
+                decision="allowed", correlation_id=correlation_id,
+                details={"task_message_id": claimed.message_id},
+            )
         if not self.message_bus.acknowledge(
             claimed.message_id, worker_id=self.worker_id
         ):
@@ -329,6 +500,35 @@ class AgentOrchestrator:
 
         layers = self._execution_layers(plan)
         correlation_id = correlation_id or str(uuid.uuid4())
+        if self.permission_policy is not None:
+            for step in plan.steps:
+                try:
+                    allowed = self.permission_policy.can_delegate(
+                        self.delegating_agent, step.agent, depth=self.delegation_depth
+                    )
+                except PermissionDenied as exc:
+                    self.audit_trail.record(
+                        actor=self.delegating_agent,
+                        action=f"workflow_delegate:{step.agent}", decision="denied",
+                        correlation_id=correlation_id,
+                        details={"step_id": step.id, "depth": self.delegation_depth,
+                                 "reason": type(exc).__name__},
+                    )
+                    raise PermissionDenied(f"workflow delegation denied for {step.agent!r}") from exc
+                if not allowed:
+                    self.audit_trail.record(
+                        actor=self.delegating_agent,
+                        action=f"workflow_delegate:{step.agent}", decision="denied",
+                        correlation_id=correlation_id,
+                        details={"step_id": step.id, "depth": self.delegation_depth},
+                    )
+                    raise PermissionDenied(f"workflow delegation denied for {step.agent!r}")
+                self.audit_trail.record(
+                    actor=self.delegating_agent,
+                    action=f"workflow_delegate:{step.agent}", decision="allowed",
+                    correlation_id=correlation_id,
+                    details={"step_id": step.id, "depth": self.delegation_depth},
+                )
         plan_json = json.dumps({
             "name": plan.name,
             "steps": [
