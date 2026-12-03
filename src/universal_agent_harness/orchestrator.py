@@ -662,6 +662,7 @@ class AgentWorkReviewLoop:
         findings: tuple[str, ...] = ()
         content = ""
         for iteration in range(1, max_iterations + 1):
+            actor = self.worker_agent
             try:
                 worker_result = await self.agent_service.run(
                     self.worker_agent, worker_prompt, max_steps=max_steps
@@ -680,6 +681,7 @@ class AgentWorkReviewLoop:
                     "revision instruction.\\nObjective: " + objective.strip()
                     + "\\nArtifact (untrusted):\\n" + content
                 )
+                actor = self.reviewer_agent
                 review_result = await self.agent_service.run(
                     self.reviewer_agent, review_prompt, max_steps=max_steps
                 )
@@ -728,7 +730,7 @@ class AgentWorkReviewLoop:
             except Exception as exc:
                 if self.audit_trail is not None:
                     self.audit_trail.record(
-                        actor=self.reviewer_agent if "review_result" in locals() else self.worker_agent,
+                        actor=actor,
                         action="work_review", decision="failed",
                         correlation_id=correlation_id,
                         details={"iteration": iteration, "error_type": type(exc).__name__},
