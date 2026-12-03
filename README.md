@@ -368,3 +368,25 @@ the entire consensus operation. Team formation, delegation decisions, vote failu
 the final consensus outcome can be audited under the team's correlation ID. The engine
 does not grant tools to team members or bypass the permissions already enforced by
 AgentRuntime.
+
+
+## Agent team execution and negotiated release gate
+
+AgentTeamExecutionEngine turns a formed four-role team into a real DAG executed by
+the existing AgentOrchestrator and persistent message bus. The architect creates the
+design; the implementer depends on that result; security and QA review the implementation
+in parallel. The orchestrator retains its existing checkpointing, retry, timeout,
+correlation, and delegation-governance behavior.
+
+After the DAG completes, all team members independently vote on release readiness.
+A split or tied decision triggers up to two additional negotiation rounds by default
+(hard maximum three). Each voter receives the previous attributed positions and is asked
+to reconsider against the workflow evidence, not to follow a majority. If the budget is
+exhausted without an approval consensus, approved remains false. A reject consensus
+also remains unapproved. No release or deployment side effect is performed by this
+engine; callers must keep publishing and deployment behind separate human approval gates.
+
+AgentTeamExecutionResult exposes the workflow outputs, final consensus, negotiation
+round count, and explicit approved boolean. Workflow outputs are bounded before being
+included in the voting context. The same team correlation ID links workflow messages,
+votes, and audit events.

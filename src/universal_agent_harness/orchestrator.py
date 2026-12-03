@@ -1063,3 +1063,151 @@ class DynamicAgentTeamEngine:
             approval_ratio=ratio, quorum_met=quorum_met,
             correlation_id=team.correlation_id,
         )
+
+
+@dataclass(frozen=True, slots=True)
+class AgentTeamExecutionResult:
+    """Executed specialist workflow plus its bounded negotiated release decision."""
+
+    workflow: WorkflowResult
+    consensus: ConsensusResult
+    negotiation_rounds: int
+    approved: bool
+
+
+class AgentTeamExecutionEngine:
+    """Execute a role-gated specialist DAG, then negotiate a release decision."""
+
+    MAX_NEGOTIATION_ROUNDS = 3
+    _REQUIRED_ROLES = (
+        AgentTeamRole.ARCHITECT,
+        AgentTeamRole.IMPLEMENTER,
+        AgentTeamRole.SECURITY_REVIEWER,
+        AgentTeamRole.QA_REVIEWER,
+    )
+
+    def __init__(
+        self, *, team_engine: DynamicAgentTeamEngine,
+        orchestrator: AgentOrchestrator,
+    ) -> None:
+        self.team_engine = team_engine
+        self.orchestrator = orchestrator
+
+    @classmethod
+    def build_plan(cls, team: AgentTeam) -> WorkflowPlan:
+        if not isinstance(team, AgentTeam):
+            raise ValueError("team must be an AgentTeam")
+        by_role = {member.role: member for member in team.members}
+        missing = [role.value for role in cls._REQUIRED_ROLES if role not in by_role]
+        if missing:
+            raise ValueError(f"team is missing required execution roles: {', '.join(missing)}")
+        if len({member.agent.slug for member in team.members}) != len(team.members):
+            raise ValueError("team members must be distinct agents")
+        return WorkflowPlan(
+            name="dynamic-agent-team",
+            steps=(
+                WorkflowStep(
+                    id="architect", agent=by_role[AgentTeamRole.ARCHITECT].agent.slug,
+                    task="Design the solution, define interfaces, dependencies, and acceptance criteria.",
+                ),
+                WorkflowStep(
+                    id="implementation", agent=by_role[AgentTeamRole.IMPLEMENTER].agent.slug,
+                    task="Implement the solution using the architecture and acceptance criteria.",
+                    depends_on=("architect",),
+                ),
+                WorkflowStep(
+                    id="security_review",
+                    agent=by_role[AgentTeamRole.SECURITY_REVIEWER].agent.slug,
+                    task="Independently review the implementation for vulnerabilities, trust boundaries, and security regressions.",
+                    depends_on=("implementation",),
+                ),
+                WorkflowStep(
+                    id="qa_review", agent=by_role[AgentTeamRole.QA_REVIEWER].agent.slug,
+                    task="Independently test the implementation against acceptance criteria, edge cases, and failure behavior.",
+                    depends_on=("implementation",),
+                ),
+            ),
+        )
+
+    async def run(
+        self, team: AgentTeam, objective: str, *,
+        max_negotiation_rounds: int = 2,
+        min_votes: int = 3, threshold: float = 0.67,
+        max_concurrency: int = 3, max_steps: int = 8,
+        step_timeout: float | None = 60.0,
+    ) -> AgentTeamExecutionResult:
+        if not isinstance(objective, str) or not objective.strip():
+            raise ValueError("objective cannot be empty")
+        if len(objective) > 4000:
+            raise ValueError("objective exceeds 4000 characters")
+        if (not isinstance(max_negotiation_rounds, int)
+                or isinstance(max_negotiation_rounds, bool)
+                or not 0 <= max_negotiation_rounds <= self.MAX_NEGOTIATION_ROUNDS):
+            raise ValueError(
+                f"max_negotiation_rounds must be between 0 and {self.MAX_NEGOTIATION_ROUNDS}"
+            )
+        plan = self.build_plan(team)
+        registered = set(self.orchestrator.agent_service.catalog.names())
+        if any(step.agent not in registered for step in plan.steps):
+            raise ValueError("team contains an agent not registered with the orchestrator")
+
+        workflow = await self.orchestrator.run(
+            plan, objective=objective.strip(), max_steps=max_steps,
+            max_concurrency=max_concurrency,
+            correlation_id=team.correlation_id, step_timeout=step_timeout,
+        )
+        artifact_context = "\\n\\n".join(
+            f"[{step.step_id} / {step.agent}]\\n{step.content}"
+            for step in workflow.steps
+        )
+        if len(artifact_context) > 24000:
+            artifact_context = artifact_context[:24000] + "\\n[workflow output truncated]"
+        question = (
+            f"Release decision for objective: {objective.strip()}\\n"
+            "Review the completed architecture, implementation, security review, and QA "
+            "outputs. Approve only if the evidence supports readiness; otherwise reject "
+            "or abstain.\\n\\nWorkflow outputs:\\n" + artifact_context
+        )
+        consensus = await self.team_engine.build_consensus(
+            team, question, min_votes=min_votes, threshold=threshold,
+            max_parallel=max_concurrency, max_steps=max_steps,
+        )
+        rounds = 0
+        while consensus.outcome == "no_consensus" and rounds < max_negotiation_rounds:
+            rounds += 1
+            positions = "\\n".join(
+                f"{vote.agent} ({vote.role.value}) voted {vote.vote}: "
+                f"{vote.rationale}; evidence: {'; '.join(vote.evidence)}"
+                for vote in consensus.votes
+            )
+            question = (
+                f"{question}\\n\\nNegotiation round {rounds}: reconsider independently "
+                "after reading the attributed positions below. Do not simply follow the "
+                "majority; update your vote only if the evidence changes your assessment.\\n"
+                f"{positions}"
+            )
+            if len(question) > 32000:
+                question = question[:32000]
+            consensus = await self.team_engine.build_consensus(
+                team, question, min_votes=min_votes, threshold=threshold,
+                max_parallel=max_concurrency, max_steps=max_steps,
+            )
+
+        approved = consensus.outcome == "approve"
+        audit = self.team_engine.audit_trail
+        if audit is not None:
+            audit.record(
+                actor="team-execution", action="agent_team_execution",
+                decision="allowed" if approved else "denied",
+                correlation_id=team.correlation_id,
+                details={
+                    "workflow": workflow.workflow,
+                    "negotiation_rounds": rounds,
+                    "consensus_outcome": consensus.outcome,
+                    "approved": approved,
+                },
+            )
+        return AgentTeamExecutionResult(
+            workflow=workflow, consensus=consensus,
+            negotiation_rounds=rounds, approved=approved,
+        )
