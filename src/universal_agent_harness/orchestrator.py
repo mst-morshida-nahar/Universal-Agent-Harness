@@ -30,7 +30,10 @@ class AgentCapabilityMatcher:
 
     @staticmethod
     def _tokens(value: str) -> set[str]:
-        return set(re.findall(r"[a-z0-9]+", value.casefold().replace("_", " ")))
+        tokens = set(re.findall(r"[a-z0-9]+", value.casefold().replace("_", " ")))
+        # Normalize common capability morphology without external NLP dependencies.
+        return {"architect" if token in {"architecture", "architectural"} else token
+                for token in tokens}
 
     def rank(self, query: str, *, limit: int = 5) -> tuple[AgentMatch, ...]:
         if not isinstance(query, str) or not query.strip():
@@ -134,6 +137,8 @@ class DynamicWorkflowPlanner:
         """Return deterministic specialist candidates for a task description."""
         if self.matcher is None:
             raise ValueError("recommend_agents requires a UniversalAgentRegistry")
+        if not isinstance(limit, int) or isinstance(limit, bool) or limit < 1:
+            raise ValueError("limit must be a positive integer")
         registered = set(self.agent_service.catalog.names())
         return tuple(
             match for match in self.matcher.rank(task, limit=max(limit, len(self.registry)))
