@@ -73,6 +73,41 @@ def test_recovery_uses_alternate_specialist_and_requires_both_revalidations(tmp_
     ]
 
 
+def test_recovery_moves_to_next_specialist_after_transient_alternate_failure(tmp_path):
+    registry = UniversalAgentRegistry.load()
+    step = WorkflowStep("implementation", "backend-engineer", "Implement the API")
+    excluded = {"backend-engineer", "security-engineer", "qa-engineer"}
+    candidates = [
+        match.agent.slug for match in AgentCapabilityMatcher(registry).rank(
+            "Build secure API Implement the API", limit=len(registry)
+        ) if match.agent.slug not in excluded
+    ]
+    assert len(candidates) >= 2
+    engine, _, _ = _setup(tmp_path, failures={candidates[0]: ConnectionError("temporary")})
+
+    result = asyncio.run(engine.recover_step(
+        step, objective="Build secure API", failure=TimeoutError("provider timeout"),
+        security_reviewer="security-engineer", qa_reviewer="qa-engineer",
+        max_attempts=2,
+    ))
+
+    assert result.recovered is True
+    assert result.approved is True
+    assert result.attempted_agents == tuple(candidates[:2])
+    assert result.step.agent == candidates[1]
+
+
+def test_recovery_reviewers_must_be_independent_from_failed_agent(tmp_path):
+    engine, service, _ = _setup(tmp_path)
+    with pytest.raises(ValueError, match="must be distinct"):
+        asyncio.run(engine.recover_step(
+            WorkflowStep("implementation", "backend-engineer", "Implement the API"),
+            objective="Build secure API", failure=TimeoutError("temporary"),
+            security_reviewer="backend-engineer", qa_reviewer="qa-engineer",
+        ))
+    assert service.calls == []
+
+
 def test_recovery_fails_closed_when_any_revalidation_rejects(tmp_path):
     engine, _, _ = _setup(tmp_path, review_votes=("approve", "reject"))
     result = asyncio.run(engine.recover_step(
