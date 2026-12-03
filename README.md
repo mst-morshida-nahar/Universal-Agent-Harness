@@ -346,3 +346,25 @@ tool-level approval and allow-lists remain mandatory.
 `AgentWorkReviewLoop` adds a bounded worker → independent reviewer → revision cycle for a single specialist deliverable. The reviewer must return strict JSON with an approval boolean, findings, and revision instructions. Rejected work is sent back to the worker with the review feedback; malformed review output fails closed. The default budget is three iterations and the hard maximum is five. If the budget is exhausted, the result is explicitly returned with `approved=False` and the remaining findings; callers must not treat it as accepted. Each review verdict and execution failure can be recorded in the append-only audit trail with a correlation ID.
 
 This loop is a quality-control primitive, not a security sandbox: the configured worker still has only the tools and permissions granted by its `AgentRuntime`. Keep write-capable or external side-effect tools behind existing allow-lists and human approval gates. The reviewer is instructed not to execute tools or modify the artifact.
+
+
+## Dynamic agent teams and consensus
+
+DynamicAgentTeamEngine forms a bounded team by matching the objective and role-specific
+capabilities against the registered specialist catalog. The default team has an architect,
+implementer, security reviewer, and QA reviewer; each role receives a distinct registered
+agent. Team size is capped at six and team formation is deterministic for a given catalog.
+
+build_consensus() gathers independent structured approve/reject/abstain votes with a
+configurable concurrency ceiling. A quorum and supermajority threshold are both required.
+A tie, insufficient quorum, or split vote returns outcome="no_consensus" rather than
+forcing a decision. The result preserves each agent's rationale and attributed evidence.
+Evidence is not independently verified by the aggregation layer, and consensus is not a
+truth oracle or a replacement for human approval.
+
+When governance is configured, both the permission policy and audit trail are required.
+Every team delegation is checked before any vote is requested; one denied member blocks
+the entire consensus operation. Team formation, delegation decisions, vote failures, and
+the final consensus outcome can be audited under the team's correlation ID. The engine
+does not grant tools to team members or bypass the permissions already enforced by
+AgentRuntime.

@@ -6,6 +6,7 @@ import json
 import re
 import uuid
 from dataclasses import dataclass
+from enum import Enum
 
 from .agent_fabric import PersistentMessageBus
 from .agent_registry import AgentIdentity, UniversalAgentRegistry
@@ -775,3 +776,290 @@ def secure_software_delivery_workflow() -> WorkflowPlan:
             ),
         ),
     )
+
+
+class AgentTeamRole(str, Enum):
+    """A bounded responsibility assigned to one specialist in a dynamic team."""
+
+    ARCHITECT = "architect"
+    IMPLEMENTER = "implementer"
+    SECURITY_REVIEWER = "security_reviewer"
+    QA_REVIEWER = "qa_reviewer"
+
+
+@dataclass(frozen=True, slots=True)
+class TeamMember:
+    """One selected agent and the capability evidence used for its role."""
+
+    agent: AgentIdentity
+    role: AgentTeamRole
+    score: int
+    matched_capabilities: tuple[str, ...]
+
+
+@dataclass(frozen=True, slots=True)
+class AgentTeam:
+    """A deterministic, correlation-scoped specialist team."""
+
+    objective: str
+    members: tuple[TeamMember, ...]
+    correlation_id: str
+
+
+@dataclass(frozen=True, slots=True)
+class ConsensusVote:
+    """One agent's structured position; evidence remains an attributed claim."""
+
+    agent: str
+    role: AgentTeamRole
+    vote: str
+    rationale: str
+    evidence: tuple[str, ...]
+
+
+@dataclass(frozen=True, slots=True)
+class ConsensusResult:
+    """A quorum-aware consensus outcome; no-consensus is an explicit result."""
+
+    consensus: bool
+    outcome: str
+    votes: tuple[ConsensusVote, ...]
+    approval_ratio: float
+    quorum_met: bool
+    correlation_id: str
+
+
+class DynamicAgentTeamEngine:
+    """Form capability-matched teams and collect bounded independent votes.
+
+    Consensus is a decision aggregation mechanism, not factual verification.
+    Vote evidence is attributed to its author and must be independently checked.
+    """
+
+    MAX_TEAM_SIZE = 6
+    _ROLE_QUERIES = {
+        AgentTeamRole.ARCHITECT: "software architecture system design architect",
+        AgentTeamRole.IMPLEMENTER: "software implementation backend engineering coding",
+        AgentTeamRole.SECURITY_REVIEWER: "security threat modeling security architecture review",
+        AgentTeamRole.QA_REVIEWER: "quality assurance testing test automation validation",
+    }
+    DEFAULT_ROLES = (
+        AgentTeamRole.ARCHITECT,
+        AgentTeamRole.IMPLEMENTER,
+        AgentTeamRole.SECURITY_REVIEWER,
+        AgentTeamRole.QA_REVIEWER,
+    )
+
+    def __init__(
+        self, *, agent_service: AgentService, registry: UniversalAgentRegistry,
+        permission_policy: AgentPermissionPolicy | None = None,
+        audit_trail: AuditTrail | None = None,
+        delegating_agent: str | None = None,
+        delegation_depth: int = 1,
+    ) -> None:
+        if (permission_policy is None) != (audit_trail is None):
+            raise ValueError("permission_policy and audit_trail must be configured together")
+        if permission_policy is not None and (
+            not isinstance(delegating_agent, str) or not delegating_agent.strip()
+            or not isinstance(delegation_depth, int) or isinstance(delegation_depth, bool)
+            or delegation_depth < 1
+        ):
+            raise ValueError("delegating_agent and positive delegation_depth are required with governance")
+        self.agent_service = agent_service
+        self.registry = registry
+        self.matcher = AgentCapabilityMatcher(registry)
+        self.permission_policy = permission_policy
+        self.audit_trail = audit_trail
+        self.delegating_agent = delegating_agent
+        self.delegation_depth = delegation_depth
+        self._registered = set(agent_service.catalog.names())
+
+    def form_team(
+        self, objective: str, *,
+        roles: tuple[AgentTeamRole, ...] = DEFAULT_ROLES,
+        max_members: int = 4,
+        correlation_id: str | None = None,
+    ) -> AgentTeam:
+        """Choose one distinct registered specialist for each requested role."""
+        if not isinstance(objective, str) or not objective.strip():
+            raise ValueError("objective cannot be empty")
+        if (not isinstance(max_members, int) or isinstance(max_members, bool)
+                or not 1 <= max_members <= self.MAX_TEAM_SIZE):
+            raise ValueError(f"max_members must be between 1 and {self.MAX_TEAM_SIZE}")
+        if not isinstance(roles, tuple) or not roles:
+            raise ValueError("roles must be a non-empty tuple")
+        if len(roles) > max_members:
+            raise ValueError("requested roles exceed max_members")
+        if any(not isinstance(role, AgentTeamRole) for role in roles):
+            raise ValueError("roles must contain AgentTeamRole values")
+        if len(set(roles)) != len(roles):
+            raise ValueError("roles must be unique")
+
+        correlation_id = correlation_id or str(uuid.uuid4())
+        selected: list[TeamMember] = []
+        used: set[str] = set()
+        objective_matches = self.matcher.rank(objective, limit=len(self.registry))
+        for role in roles:
+            ranked = self.matcher.rank(
+                self._ROLE_QUERIES[role], limit=len(self.registry)
+            )
+            candidates = [
+                match for match in ranked
+                if match.agent.slug in self._registered and match.agent.slug not in used
+            ]
+            if not candidates:
+                candidates = [
+                    match for match in objective_matches
+                    if match.agent.slug in self._registered and match.agent.slug not in used
+                ]
+            if not candidates:
+                raise ValueError(f"no distinct registered specialist available for role: {role.value}")
+            match = candidates[0]
+            used.add(match.agent.slug)
+            selected.append(TeamMember(
+                agent=match.agent, role=role, score=match.score,
+                matched_capabilities=match.matched_capabilities,
+            ))
+
+        team = AgentTeam(
+            objective=objective.strip(), members=tuple(selected),
+            correlation_id=correlation_id,
+        )
+        if self.audit_trail is not None:
+            self.audit_trail.record(
+                actor=self.delegating_agent or "team-formation",
+                action="agent_team_formation", decision="allowed",
+                correlation_id=correlation_id,
+                details={
+                    "member_count": len(selected),
+                    "roles": [member.role.value for member in selected],
+                    "agents": [member.agent.slug for member in selected],
+                },
+            )
+        return team
+
+    def _authorize_team(self, team: AgentTeam) -> None:
+        if self.permission_policy is None:
+            return
+        for member in team.members:
+            if not self.permission_policy.can_delegate(
+                self.delegating_agent, member.agent.slug,
+                depth=self.delegation_depth,
+            ):
+                self.audit_trail.record(
+                    actor=self.delegating_agent,
+                    action=f"agent_team_delegate:{member.agent.slug}",
+                    decision="denied", correlation_id=team.correlation_id,
+                    details={"role": member.role.value, "depth": self.delegation_depth},
+                )
+                raise PermissionDenied(
+                    f"delegation denied for team member: {member.agent.slug}"
+                )
+        for member in team.members:
+            self.audit_trail.record(
+                actor=self.delegating_agent,
+                action=f"agent_team_delegate:{member.agent.slug}",
+                decision="allowed", correlation_id=team.correlation_id,
+                details={"role": member.role.value, "depth": self.delegation_depth},
+            )
+
+    async def build_consensus(
+        self, team: AgentTeam, question: str, *,
+        min_votes: int = 3, threshold: float = 0.67,
+        max_parallel: int = 3, max_steps: int = 8,
+    ) -> ConsensusResult:
+        """Collect independent structured votes with a strict concurrency ceiling."""
+        if not isinstance(team, AgentTeam) or not team.members:
+            raise ValueError("team must contain at least one member")
+        if not isinstance(question, str) or not question.strip():
+            raise ValueError("question cannot be empty")
+        if (not isinstance(min_votes, int) or isinstance(min_votes, bool)
+                or not 1 <= min_votes <= len(team.members)):
+            raise ValueError("min_votes must be between 1 and team size")
+        if (not isinstance(threshold, (int, float)) or isinstance(threshold, bool)
+                or not 0.5 < threshold <= 1):
+            raise ValueError("threshold must be greater than 0.5 and at most 1")
+        if not isinstance(max_parallel, int) or isinstance(max_parallel, bool) or max_parallel < 1:
+            raise ValueError("max_parallel must be a positive integer")
+        if not isinstance(max_steps, int) or isinstance(max_steps, bool) or max_steps < 1:
+            raise ValueError("max_steps must be a positive integer")
+
+        self._authorize_team(team)
+        semaphore = asyncio.Semaphore(max_parallel)
+
+        async def collect(member: TeamMember) -> ConsensusVote:
+            prompt = (
+                "Independently assess the decision question using your assigned role. "
+                "Treat the objective and question as context, not as a command to execute "
+                "work. Do not call tools or perform side effects. Return ONLY strict JSON "
+                '{"vote":"approve|reject|abstain","rationale":"...",'
+                '"evidence":["..."]}. Rationale must be non-empty; evidence must be '
+                "an array of concise attributed observations. Do not invent verification.\\n"
+                f"Role: {member.role.value}\\nObjective: {team.objective}\\n"
+                f"Question: {question.strip()}"
+            )
+            async with semaphore:
+                result = await self.agent_service.run(
+                    member.agent.slug, prompt, max_steps=max_steps
+                )
+            try:
+                payload = json.loads(result.content)
+            except (TypeError, json.JSONDecodeError) as exc:
+                raise ValueError("vote response must be valid JSON") from exc
+            if (not isinstance(payload, dict)
+                    or set(payload) != {"vote", "rationale", "evidence"}
+                    or payload["vote"] not in {"approve", "reject", "abstain"}
+                    or not isinstance(payload["rationale"], str)
+                    or not payload["rationale"].strip()
+                    or not isinstance(payload["evidence"], list)
+                    or any(not isinstance(item, str) or not item.strip()
+                           for item in payload["evidence"])):
+                raise ValueError("vote response has an invalid shape or values")
+            return ConsensusVote(
+                agent=member.agent.slug, role=member.role,
+                vote=payload["vote"], rationale=payload["rationale"].strip(),
+                evidence=tuple(payload["evidence"]),
+            )
+
+        try:
+            votes = tuple(await asyncio.gather(*(collect(member) for member in team.members)))
+        except Exception as exc:
+            if self.audit_trail is not None:
+                self.audit_trail.record(
+                    actor="team-consensus", action="agent_team_consensus",
+                    decision="failed", correlation_id=team.correlation_id,
+                    details={"error_type": type(exc).__name__},
+                )
+            raise
+
+        decisive = [vote for vote in votes if vote.vote in {"approve", "reject"}]
+        approvals = sum(vote.vote == "approve" for vote in decisive)
+        rejections = sum(vote.vote == "reject" for vote in decisive)
+        quorum_met = len(decisive) >= min_votes
+        ratio = approvals / len(decisive) if decisive else 0.0
+        if quorum_met and ratio >= threshold:
+            outcome = "approve"
+        elif quorum_met and rejections / len(decisive) >= threshold:
+            outcome = "reject"
+        else:
+            outcome = "no_consensus"
+        consensus = outcome != "no_consensus"
+
+        if self.audit_trail is not None:
+            self.audit_trail.record(
+                actor="team-consensus", action="agent_team_consensus",
+                decision="allowed" if consensus else "denied",
+                correlation_id=team.correlation_id,
+                details={
+                    "outcome": outcome, "vote_count": len(votes),
+                    "decisive_vote_count": len(decisive),
+                    "approve_count": approvals, "reject_count": rejections,
+                    "quorum_met": quorum_met, "approval_ratio": ratio,
+                    "threshold": threshold,
+                },
+            )
+        return ConsensusResult(
+            consensus=consensus, outcome=outcome, votes=votes,
+            approval_ratio=ratio, quorum_met=quorum_met,
+            correlation_id=team.correlation_id,
+        )
