@@ -10,13 +10,13 @@ from .github_adapter import CredentialProvider, GitHubAPIError, GitHubReadOnlyAd
 from .permission_config import load_agent_permission_policy
 from .sqlite_adapter import ReadOnlySQLiteAdapter, SQLiteReadOnlyError
 from .groq_provider import GroqProvider, MissingProviderCredentials, ProviderSDKMissing
-from .orchestrator import AgentCapabilityMatcher, AgentMatch, DynamicWorkflowPlanner, AgentOrchestrator, WorkflowPlan, WorkflowResult, WorkflowStep, WorkflowStepResult, secure_software_delivery_workflow
+from .orchestrator import AgentCapabilityMatcher, AgentMatch, AgentWorkReviewLoop, WorkReviewResult, DynamicWorkflowPlanner, AgentOrchestrator, WorkflowPlan, WorkflowResult, WorkflowStep, WorkflowStepResult, secure_software_delivery_workflow
 from .runtime import AgentRequest, AgentResult, AgentRuntime, MaxStepsExceeded, Message, ModelProvider, ModelResponse, ProviderNotFound, ProviderRegistry, RuntimeErrorBase, ToolApprovalRequired, ToolArgumentError, ToolCall, ToolDefinition, ToolNotFound, ToolRegistry
 __all__ = [
  "AdapterAlreadyRegistered","AdapterNotFound","PluginAdapterRegistry","ToolAdapter",
  "EnvironmentCredentialProvider","CredentialProvider","GitHubAPIError","GitHubReadOnlyAdapter","InvalidRepository","UnsafeRepositoryPath","load_agent_permission_policy",
  "ReadOnlySQLiteAdapter","SQLiteReadOnlyError",
- "AgentCatalog","AgentCatalogError","AgentCapabilityMatcher","AgentMatch","DynamicWorkflowPlanner","AgentIdentity","AgentMessage","AgentNotFound","AgentOrchestrator","AgentProfile",
+ "AgentCatalog","AgentCatalogError","AgentCapabilityMatcher","AgentMatch","AgentWorkReviewLoop","WorkReviewResult","DynamicWorkflowPlanner","AgentIdentity","AgentMessage","AgentNotFound","AgentOrchestrator","AgentProfile",
  "AgentDelegator","AgentPermissionPolicy","AuditEvent","AuditTrail","GovernedToolExecutor","PermissionDenied","PermissionProfile",
  "AgentRequest","AgentResult","AgentRuntime","AgentService","GroqProvider","MaxStepsExceeded",
  "Message","MissingProviderCredentials","ModelGateway","ModelProvider","ModelResponse","ModelRoute",
