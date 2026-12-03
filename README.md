@@ -390,3 +390,53 @@ AgentTeamExecutionResult exposes the workflow outputs, final consensus, negotiat
 round count, and explicit approved boolean. Workflow outputs are bounded before being
 included in the voting context. The same team correlation ID links workflow messages,
 votes, and audit events.
+
+
+## Autonomous agent recovery and self-correction
+
+`AgentRecoveryEngine` can recover a single failed workflow step when the failure
+is a known transient timeout or transport error. It ranks registered specialists
+against the failed task, excludes the failed agent and the two reviewers, and
+tries alternate specialists within a hard maximum of three attempts. It restores
+the caller-supplied dependency checkpoint outputs into the recovery prompt and
+keeps the original step ID and correlation ID.
+
+Recovery is fail-closed: permission denials, validation errors, malformed
+artifacts, and unknown failures are not retried. When governance is enabled,
+the recovery specialist and both reviewers must be explicitly allow-listed
+through the existing delegation policy; every decision is audited. After an
+alternate specialist returns an artifact, separate Security and QA reviewers
+must each return strict JSON approval. A rejection or malformed review leaves
+the recovered artifact unapproved. This component does not deploy, publish, or
+perform external release side effects; callers must still use the existing
+human release approval boundary.
+
+```python
+from universal_agent_harness import AgentRecoveryEngine
+
+recovery = AgentRecoveryEngine(
+    agent_service=agents,
+    registry=registry,
+    permission_policy=policy,
+    audit_trail=audit,
+    delegating_agent="software-architect",
+)
+result = await recovery.recover_step(
+    failed_step,
+    objective="Build a secure API",
+    failure=TimeoutError("provider timed out"),
+    dependency_results=completed_checkpoint_outputs,
+    security_reviewer="security-engineer",
+    qa_reviewer="qa-engineer",
+    max_attempts=2,
+    correlation_id=workflow_correlation_id,
+)
+if result.approved:
+    # Continue only through the separately governed release gate.
+    ...
+```
+
+Recovery is a bounded single-step primitive, not an automatic workflow-wide
+resume scheduler. The caller remains responsible for replacing the failed
+checkpoint result, rerunning downstream dependent steps, and invoking the
+existing team consensus/release gate after recovery.
