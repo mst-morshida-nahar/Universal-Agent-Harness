@@ -160,7 +160,7 @@ def test_memory_persists_across_restart_and_redacts_secrets(tmp_path):
         actor="backend-engineer", tenant_id="tenant-a", project_id="project-a",
         correlation_id="workflow-002", objective="Secure service",
         agent_ids=("backend-engineer",), outcome="success",
-        summary="API token rotation completed.",
+        summary="API token rotation completed; api_key=should-never-persist",
         evidence=({"api_key": "should-never-persist", "check": "expiry"},),
         validated=True,
     )
@@ -189,11 +189,13 @@ def test_memory_persists_across_restart_and_redacts_secrets(tmp_path):
     assert "should-never-persist" not in str(found)
     with sqlite3.connect(tmp_path / "agent-memory.sqlite3") as db:
         stored = db.execute(
-            "SELECT evidence_json FROM agent_memory_episodes WHERE episode_id=?",
+            "SELECT summary, evidence_json FROM agent_memory_episodes WHERE episode_id=?",
             (episode.episode_id,),
-        ).fetchone()[0]
-    assert "should-never-persist" not in stored
-    assert "[REDACTED]" in stored
+        ).fetchone()
+    assert "should-never-persist" not in stored[0]
+    assert "should-never-persist" not in stored[1]
+    assert "[REDACTED]" in stored[0]
+    assert "[REDACTED]" in stored[1]
 
 
 def test_memory_bounds_record_size(tmp_path):
