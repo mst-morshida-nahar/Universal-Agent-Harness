@@ -238,7 +238,7 @@ def test_checkpoint_recovery_does_not_resume_when_revalidation_rejects(tmp_path)
     assert result.workflow is None
     checkpoint = bus.load_workflow(correlation_id)
     assert checkpoint["steps"]["implementation"]["status"] == "failed"
-    assert checkpoint["steps"]["integration-test"]["status"] == "pending"
+    assert "integration-test" not in checkpoint["steps"]
     assert not any(name == "performance-tester" for name, _ in service.calls)
 
 
