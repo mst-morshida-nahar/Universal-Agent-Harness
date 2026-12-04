@@ -477,3 +477,82 @@ if result.resumed and result.workflow is not None:
     # Continue through the separately governed release/consensus gate.
     ...
 ```
+
+## Autonomous agent memory and validated learning
+
+`AgentMemoryLearningEngine` adds a bounded, SQLite-backed memory layer without
+training model weights or automatically changing agent behavior. It separates
+execution episodes from reusable lessons:
+
+- Episodes capture the objective, participating agent IDs, outcome, concise
+  summary, correlation ID, validation state, and structured evidence.
+- Only an explicitly validated successful episode can become a learning candidate.
+  Failed or unvalidated work cannot be promoted.
+- A candidate remains invisible to retrieval until two distinct reviewers approve
+  it. The author cannot approve their own lesson; duplicate reviewer votes fail.
+- Approved lessons retain their source episode, author, reviewer identities,
+  tenant, project, and domain. Episodes and approved lessons are append-only.
+- Retrieval uses deterministic keyword overlap, a bounded result count, and a
+  bounded context budget. Results are scoped by exact tenant and project.
+- Credential-shaped evidence keys are redacted before persistence. Governance,
+  when configured, requires explicit `memory:read`, `memory:write`, and
+  `memory:promote` tool grants; access decisions can be recorded in the existing
+  append-only audit trail.
+
+```python
+from universal_agent_harness import AgentMemoryLearningEngine, AuditTrail
+
+memory = AgentMemoryLearningEngine(
+    ".agent_fabric/memory.sqlite3",
+    audit_trail=AuditTrail(".agent_fabric/governance.sqlite3"),
+)
+
+episode = memory.record_episode(
+    actor="backend-engineer",
+    tenant_id="acme",
+    project_id="payments-api",
+    correlation_id="workflow-42",
+    objective="Harden refresh-token rotation",
+    agent_ids=("backend-engineer", "security-architect"),
+    outcome="success",
+    summary="Rotation and expiry checks passed independent validation.",
+    evidence=({"check": "refresh-token-reuse", "result": "blocked"},),
+    validated=True,
+)
+
+candidate = memory.propose_lesson(
+    actor="backend-engineer",
+    episode_id=episode.episode_id,
+    tenant_id="acme",
+    project_id="payments-api",
+    title="Reject refresh-token reuse",
+    lesson="Rotate refresh tokens after use and reject a reused token family.",
+    domain="application-security",
+)
+
+memory.approve_lesson(
+    reviewer="security-architect",
+    candidate_id=candidate.candidate_id,
+    tenant_id="acme",
+    project_id="payments-api",
+)
+lesson = memory.approve_lesson(
+    reviewer="qa-engineer",
+    candidate_id=candidate.candidate_id,
+    tenant_id="acme",
+    project_id="payments-api",
+)
+relevant = memory.search_lessons(
+    "refresh token reuse",
+    actor="backend-engineer",
+    tenant_id="acme",
+    project_id="payments-api",
+)
+```
+
+The engine does not execute retrieved lessons, treat them as system instructions,
+or modify model weights. Applications should inject returned lessons as
+untrusted contextual hints and continue enforcing their normal tool permissions,
+review gates, and tenant identity boundary. This SQLite implementation provides
+application-level tenant/project filtering, not a hardened multi-tenant database
+service or cryptographic tamper-proof storage.
