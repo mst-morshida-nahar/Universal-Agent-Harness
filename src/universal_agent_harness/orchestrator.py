@@ -567,10 +567,12 @@ class AgentOrchestrator:
         for step in plan.steps:
             saved = state["steps"].get(step.id)
             if saved and saved["status"] == "completed":
-                if saved["agent"] != step.agent or saved["task"] != step.task:
+                recovered_checkpoint = saved.get("error_type") == "recovered"
+                if ((saved["agent"] != step.agent and not recovered_checkpoint)
+                        or saved["task"] != step.task):
                     raise ValueError("workflow checkpoint step does not match the supplied plan")
                 completed[step.id] = WorkflowStepResult(
-                    step_id=step.id, agent=step.agent, content=saved["content"] or ""
+                    step_id=step.id, agent=saved["agent"], content=saved["content"] or ""
                 )
         try:
             for layer in layers:
@@ -602,6 +604,106 @@ class AgentOrchestrator:
         self.message_bus.finish_workflow(correlation_id, status="completed")
         return WorkflowResult(
             workflow=plan.name, correlation_id=correlation_id, steps=tuple(results)
+        )
+
+
+    async def recover_and_resume(
+        self, plan: WorkflowPlan, *, objective: str, correlation_id: str,
+        recovery_engine: "AgentRecoveryEngine",
+        security_reviewer: str, qa_reviewer: str,
+        max_attempts: int = 2, max_steps: int = 8,
+        max_concurrency: int = 4, max_retries: int = 1,
+        retry_delay: float = 0.25, step_timeout: float | None = 60.0,
+    ) -> "AgentRecoveryResumeResult":
+        """Recover the single failed checkpoint step, persist it, then resume dependants.
+
+        The original plan and objective remain immutable. A recovered specialist's
+        identity is recorded in the step checkpoint with an explicit recovery marker,
+        allowing resume to reuse the recovered artifact without rerunning that step.
+        """
+        if not isinstance(correlation_id, str) or not correlation_id.strip():
+            raise ValueError("correlation_id is required")
+        if not isinstance(recovery_engine, AgentRecoveryEngine):
+            raise ValueError("recovery_engine must be an AgentRecoveryEngine")
+        if not objective.strip():
+            raise ValueError("objective cannot be empty")
+        layers = self._execution_layers(plan)
+        del layers  # Validate the DAG before reading or mutating its checkpoint.
+
+        state = self.message_bus.load_workflow(correlation_id)
+        if state is None:
+            raise ValueError("workflow checkpoint does not exist")
+        plan_json = json.dumps({
+            "name": plan.name,
+            "steps": [
+                {"id": step.id, "agent": step.agent, "task": step.task,
+                 "depends_on": list(step.depends_on)}
+                for step in plan.steps
+            ],
+        }, sort_keys=True, separators=(",", ":"))
+        if (state["workflow"], state["objective"], state["plan_json"]) != (
+            plan.name, objective, plan_json
+        ):
+            raise ValueError("workflow checkpoint does not match the supplied plan and objective")
+        if state["status"] != "failed":
+            raise ValueError("only a failed workflow checkpoint can be recovered")
+
+        failed_steps = [
+            step for step in plan.steps
+            if state["steps"].get(step.id, {}).get("status") == "failed"
+        ]
+        if len(failed_steps) != 1:
+            raise ValueError("checkpoint recovery requires exactly one failed workflow step")
+        failed_step = failed_steps[0]
+        saved = state["steps"][failed_step.id]
+        if saved["agent"] != failed_step.agent or saved["task"] != failed_step.task:
+            raise ValueError("failed step checkpoint does not match the supplied plan")
+        failure_types = {
+            "TimeoutError": TimeoutError,
+            "ConnectionError": ConnectionError,
+            "OSError": OSError,
+        }
+        failure_type = failure_types.get(saved["error_type"])
+        if failure_type is None:
+            raise ValueError("checkpoint failure is not eligible for automatic recovery")
+
+        dependencies: dict[str, WorkflowStepResult] = {}
+        for dependency_id in failed_step.depends_on:
+            dependency = state["steps"].get(dependency_id)
+            if dependency is None or dependency["status"] != "completed":
+                raise ValueError("failed step dependencies must all have completed checkpoints")
+            dependencies[dependency_id] = WorkflowStepResult(
+                step_id=dependency_id, agent=dependency["agent"],
+                content=dependency["content"] or "",
+            )
+
+        recovery = await recovery_engine.recover_step(
+            failed_step, objective=objective, failure=failure_type(saved["error_type"]),
+            security_reviewer=security_reviewer, qa_reviewer=qa_reviewer,
+            dependency_results=dependencies, max_attempts=max_attempts,
+            max_steps=max_steps, step_timeout=step_timeout,
+            correlation_id=correlation_id,
+        )
+        if not recovery.recovered or not recovery.approved or recovery.step is None:
+            return AgentRecoveryResumeResult(
+                recovery=recovery, workflow=None, resumed=False,
+            )
+
+        self.message_bus.save_workflow_step(
+            correlation_id=correlation_id, step_id=failed_step.id,
+            agent=recovery.step.agent, task=failed_step.task,
+            status="completed", content=recovery.step.content,
+            error_type="recovered",
+            attempts=saved["attempts"] + len(recovery.attempted_agents),
+        )
+        workflow = await self.run(
+            plan, objective=objective, correlation_id=correlation_id,
+            resume=True, max_steps=max_steps, max_concurrency=max_concurrency,
+            max_retries=max_retries, retry_delay=retry_delay,
+            step_timeout=step_timeout,
+        )
+        return AgentRecoveryResumeResult(
+            recovery=recovery, workflow=workflow, resumed=True,
         )
 
 
@@ -1224,6 +1326,15 @@ class AgentRecoveryResult:
     validations: tuple[str, ...]
     findings: tuple[str, ...]
     correlation_id: str
+
+
+@dataclass(frozen=True, slots=True)
+class AgentRecoveryResumeResult:
+    """Checkpoint recovery decision and optional resumed workflow result."""
+
+    recovery: AgentRecoveryResult
+    workflow: WorkflowResult | None
+    resumed: bool
 
 
 class AgentRecoveryEngine:
