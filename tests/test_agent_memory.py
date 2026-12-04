@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import sqlite3
+
 import pytest
 
 from universal_agent_harness import (
@@ -185,9 +187,16 @@ def test_memory_persists_across_restart_and_redacts_secrets(tmp_path):
     assert len(found) == 1
     assert found[0].source_episode_id == episode.episode_id
     assert "should-never-persist" not in str(found)
+    with sqlite3.connect(tmp_path / "agent-memory.sqlite3") as db:
+        stored = db.execute(
+            "SELECT evidence_json FROM agent_memory_episodes WHERE episode_id=?",
+            (episode.episode_id,),
+        ).fetchone()[0]
+    assert "should-never-persist" not in stored
+    assert "[REDACTED]" in stored
 
 
-def test_memory_bounds_record_size_and_search_results(tmp_path):
+def test_memory_bounds_record_size(tmp_path):
     audit = AuditTrail(tmp_path / "bounded-audit.sqlite3")
     engine = AgentMemoryLearningEngine(
         tmp_path / "bounded-memory.sqlite3", audit_trail=audit, max_record_chars=128
@@ -199,3 +208,34 @@ def test_memory_bounds_record_size_and_search_results(tmp_path):
             agent_ids=("backend-engineer",), outcome="success",
             summary="small", validated=True,
         )
+
+\n\ndef test_memory_search_respects_configured_result_limit(tmp_path):
+    audit = AuditTrail(tmp_path / "limited-audit.sqlite3")
+    engine = AgentMemoryLearningEngine(
+        tmp_path / "limited-memory.sqlite3", audit_trail=audit, max_results=1
+    )
+    for index in range(2):
+        episode = engine.record_episode(
+            actor="backend-engineer", tenant_id="tenant-a", project_id="project-a",
+            correlation_id=f"workflow-limit-{index}", objective="Improve token security",
+            agent_ids=("backend-engineer",), outcome="success",
+            summary="Validated token rotation.", validated=True,
+        )
+        candidate = engine.propose_lesson(
+            actor="backend-engineer", episode_id=episode.episode_id,
+            tenant_id="tenant-a", project_id="project-a",
+            title=f"Token security {index}", lesson=f"Rotate tokens safely {index}.",
+            domain="security",
+        )
+        engine.approve_lesson(
+            reviewer="security-architect", candidate_id=candidate.candidate_id,
+            tenant_id="tenant-a", project_id="project-a",
+        )
+        engine.approve_lesson(
+            reviewer="qa-engineer", candidate_id=candidate.candidate_id,
+            tenant_id="tenant-a", project_id="project-a",
+        )
+    assert len(engine.search_lessons(
+        "token security rotate", actor="backend-engineer",
+        tenant_id="tenant-a", project_id="project-a", limit=10,
+    )) == 1
