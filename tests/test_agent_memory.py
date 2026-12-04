@@ -211,7 +211,9 @@ def test_memory_bounds_record_size(tmp_path):
             summary="small", validated=True,
         )
 
-\n\ndef test_memory_search_respects_configured_result_limit(tmp_path):
+
+
+def test_memory_search_respects_configured_result_limit(tmp_path):
     audit = AuditTrail(tmp_path / "limited-audit.sqlite3")
     engine = AgentMemoryLearningEngine(
         tmp_path / "limited-memory.sqlite3", audit_trail=audit, max_results=1
