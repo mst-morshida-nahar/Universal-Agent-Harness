@@ -17,9 +17,9 @@ _SECRET_KEY = re.compile(
     re.IGNORECASE,
 )
 _SECRET_VALUE = re.compile(
-    r"(?i)(\\b(?:api[_-]?key|access[_-]?token|refresh[_-]?token|password|secret)"
-    r"\\s*[:=]\\s*)[^\\s,;]+|\\bBearer\\s+[A-Za-z0-9._~+/=-]+"
-    r"|\\b(?:ghp_|github_pat_|sk-|xox[baprs]-)[A-Za-z0-9_-]{8,}"
+    r"(?i)(\b(?:api[_-]?key|access[_-]?token|refresh[_-]?token|password|secret)"
+    r"\s*[:=]\s*)[^\s,;]+|\bBearer\s+[A-Za-z0-9._~+/=-]+"
+    r"|\b(?:ghp_|github_pat_|sk-|xox[baprs]-)[A-Za-z0-9_-]{8,}"
 )
 
 
@@ -30,7 +30,7 @@ def _sanitize(value: Any) -> Any:
     if isinstance(value, (list, tuple)):
         return [_sanitize(item) for item in value]
     if isinstance(value, str):
-        return _SECRET_VALUE.sub(r"\\1[REDACTED]", value)
+        return _SECRET_VALUE.sub(r"\1[REDACTED]", value)
     if value is None or isinstance(value, (int, float, bool)):
         return value
     return str(value)
