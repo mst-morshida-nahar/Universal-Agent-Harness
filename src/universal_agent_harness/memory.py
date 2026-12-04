@@ -93,8 +93,8 @@ class AgentMemoryLearningEngine:
         max_record_chars: int = 8000, max_results: int = 5,
         max_context_chars: int = 12000,
     ) -> None:
-        if (permission_policy is None) != (audit_trail is None):
-            raise ValueError("permission_policy and audit_trail must be configured together")
+        if permission_policy is not None and audit_trail is None:
+            raise ValueError("audit_trail is required when permission_policy is configured")
         if not isinstance(max_record_chars, int) or isinstance(max_record_chars, bool) or max_record_chars < 128:
             raise ValueError("max_record_chars must be an integer of at least 128")
         if not isinstance(max_results, int) or isinstance(max_results, bool) or not 1 <= max_results <= 20:
