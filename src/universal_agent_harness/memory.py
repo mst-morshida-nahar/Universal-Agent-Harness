@@ -116,6 +116,12 @@ class AgentMemoryLearningEngine:
                 );
                 CREATE INDEX IF NOT EXISTS idx_memory_episode_scope
                     ON agent_memory_episodes(tenant_id, project_id, created_at);
+                CREATE TRIGGER IF NOT EXISTS agent_memory_episodes_no_update
+                    BEFORE UPDATE ON agent_memory_episodes
+                    BEGIN SELECT RAISE(ABORT, 'memory episodes are append-only'); END;
+                CREATE TRIGGER IF NOT EXISTS agent_memory_episodes_no_delete
+                    BEFORE DELETE ON agent_memory_episodes
+                    BEGIN SELECT RAISE(ABORT, 'memory episodes are append-only'); END;
                 CREATE TABLE IF NOT EXISTS agent_memory_candidates (
                     candidate_id TEXT PRIMARY KEY, source_episode_id TEXT NOT NULL,
                     tenant_id TEXT NOT NULL, project_id TEXT NOT NULL,
@@ -155,6 +161,11 @@ class AgentMemoryLearningEngine:
         if not isinstance(actor, str) or not actor.strip():
             raise PermissionDenied("a non-empty agent identity is required")
         if self.permission_policy is None:
+            if self.audit_trail is not None:
+                self.audit_trail.record(
+                    actor=actor, action=f"memory:{action}", decision="allowed",
+                    correlation_id=correlation_id,
+                )
             return
         try:
             allowed = self.permission_policy.can_use_tool(actor, f"memory:{action}")
