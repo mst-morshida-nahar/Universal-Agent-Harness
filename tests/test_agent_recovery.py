@@ -6,9 +6,11 @@ import json
 import pytest
 
 from universal_agent_harness.agent_registry import UniversalAgentRegistry
+from universal_agent_harness.agent_fabric import PersistentMessageBus
 from universal_agent_harness.governance import AgentPermissionPolicy, AuditTrail, PermissionDenied, PermissionProfile
 from universal_agent_harness.orchestrator import (
     AgentCapabilityMatcher,
+    AgentOrchestrator,
     AgentRecoveryEngine,
     WorkflowStep,
     WorkflowStepResult,
@@ -156,5 +158,105 @@ def test_recovery_attempt_budget_is_hard_bounded(tmp_path):
             objective="Build secure API", failure=TimeoutError("temporary"),
             security_reviewer="security-architect", qa_reviewer="qa-engineer",
             max_attempts=99,
+        ))
+    assert service.calls == []
+
+
+
+def test_checkpoint_recovery_replaces_failed_step_and_resumes_downstream(tmp_path):
+    service = RecoveryService(failures={"backend-engineer": TimeoutError("provider timeout")})
+    registry = UniversalAgentRegistry.load()
+    bus = PersistentMessageBus(tmp_path / "resume.sqlite3")
+    orchestrator = AgentOrchestrator(agent_service=service, message_bus=bus)
+    recovery = AgentRecoveryEngine(agent_service=service, registry=registry)
+    from universal_agent_harness.orchestrator import WorkflowPlan
+
+    plan = WorkflowPlan("recoverable-api", (
+        WorkflowStep("architecture", "software-architect", "Design API"),
+        WorkflowStep("implementation", "backend-engineer", "Implement API", ("architecture",)),
+        WorkflowStep("integration-test", "performance-tester", "Run integration checks", ("implementation",)),
+    ))
+    correlation_id = "recovery-resume-001"
+
+    with pytest.raises(TimeoutError):
+        asyncio.run(orchestrator.run(
+            plan, objective="Build API", correlation_id=correlation_id, max_retries=0,
+        ))
+
+    result = asyncio.run(orchestrator.recover_and_resume(
+        plan, objective="Build API", correlation_id=correlation_id,
+        recovery_engine=recovery, security_reviewer="security-architect",
+        qa_reviewer="qa-engineer", max_attempts=2, max_retries=0,
+    ))
+
+    assert result.recovery.recovered is True
+    assert result.recovery.approved is True
+    assert result.workflow is not None
+    assert [item.step_id for item in result.workflow.steps] == [
+        "architecture", "implementation", "integration-test"
+    ]
+    assert result.workflow.steps[1].agent == result.recovery.step.agent
+    checkpoint = bus.load_workflow(correlation_id)
+    assert checkpoint["status"] == "completed"
+    assert checkpoint["steps"]["implementation"]["status"] == "completed"
+    assert checkpoint["steps"]["implementation"]["error_type"] == "recovered"
+    assert checkpoint["steps"]["integration-test"]["status"] == "completed"
+    assert any(name == "performance-tester" for name, _ in service.calls)
+
+
+def test_checkpoint_recovery_does_not_resume_when_revalidation_rejects(tmp_path):
+    service = RecoveryService(
+        failures={"backend-engineer": TimeoutError("provider timeout")},
+        review_votes=("approve", "reject"),
+    )
+    registry = UniversalAgentRegistry.load()
+    bus = PersistentMessageBus(tmp_path / "reject.sqlite3")
+    orchestrator = AgentOrchestrator(agent_service=service, message_bus=bus)
+    recovery = AgentRecoveryEngine(agent_service=service, registry=registry)
+    from universal_agent_harness.orchestrator import WorkflowPlan
+
+    plan = WorkflowPlan("recoverable-api", (
+        WorkflowStep("architecture", "software-architect", "Design API"),
+        WorkflowStep("implementation", "backend-engineer", "Implement API", ("architecture",)),
+        WorkflowStep("integration-test", "performance-tester", "Run integration checks", ("implementation",)),
+    ))
+    correlation_id = "recovery-resume-rejected"
+
+    with pytest.raises(TimeoutError):
+        asyncio.run(orchestrator.run(
+            plan, objective="Build API", correlation_id=correlation_id, max_retries=0,
+        ))
+
+    result = asyncio.run(orchestrator.recover_and_resume(
+        plan, objective="Build API", correlation_id=correlation_id,
+        recovery_engine=recovery, security_reviewer="security-architect",
+        qa_reviewer="qa-engineer", max_attempts=2, max_retries=0,
+    ))
+
+    assert result.recovery.recovered is True
+    assert result.recovery.approved is False
+    assert result.workflow is None
+    checkpoint = bus.load_workflow(correlation_id)
+    assert checkpoint["steps"]["implementation"]["status"] == "failed"
+    assert checkpoint["steps"]["integration-test"]["status"] == "pending"
+    assert not any(name == "performance-tester" for name, _ in service.calls)
+
+
+def test_checkpoint_recovery_requires_existing_failed_checkpoint(tmp_path):
+    service = RecoveryService()
+    registry = UniversalAgentRegistry.load()
+    bus = PersistentMessageBus(tmp_path / "missing.sqlite3")
+    orchestrator = AgentOrchestrator(agent_service=service, message_bus=bus)
+    recovery = AgentRecoveryEngine(agent_service=service, registry=registry)
+    from universal_agent_harness.orchestrator import WorkflowPlan
+
+    plan = WorkflowPlan("recoverable-api", (
+        WorkflowStep("implementation", "backend-engineer", "Implement API"),
+    ))
+    with pytest.raises(ValueError, match="checkpoint does not exist"):
+        asyncio.run(orchestrator.recover_and_resume(
+            plan, objective="Build API", correlation_id="missing-checkpoint",
+            recovery_engine=recovery, security_reviewer="security-architect",
+            qa_reviewer="qa-engineer",
         ))
     assert service.calls == []
