@@ -625,6 +625,15 @@ class AgentOrchestrator:
             raise ValueError("correlation_id is required")
         if not isinstance(recovery_engine, AgentRecoveryEngine):
             raise ValueError("recovery_engine must be an AgentRecoveryEngine")
+        if self.permission_policy is not None and (
+            recovery_engine.permission_policy is not self.permission_policy
+            or recovery_engine.audit_trail is not self.audit_trail
+            or recovery_engine.delegating_agent != self.delegating_agent
+            or recovery_engine.delegation_depth != self.delegation_depth
+        ):
+            raise ValueError(
+                "governed recovery must use the same permission policy and audit trail"
+            )
         if not objective.strip():
             raise ValueError("objective cannot be empty")
         layers = self._execution_layers(plan)
