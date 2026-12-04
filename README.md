@@ -440,3 +440,40 @@ Recovery is a bounded single-step primitive, not an automatic workflow-wide
 resume scheduler. The caller remains responsible for replacing the failed
 checkpoint result, rerunning downstream dependent steps, and invoking the
 existing team consensus/release gate after recovery.
+
+
+### Checkpoint-aware recovery and DAG resume
+
+The recovery engine can be connected directly to `AgentOrchestrator` through
+`recover_and_resume()`. It reads the existing persistent workflow checkpoint,
+requires exactly one failed step, verifies the saved workflow/plan/objective and
+requires all dependencies of that step to have completed. Only checkpointed
+timeout and transport failures are eligible.
+
+After an alternate specialist produces an artifact, independent Security and QA
+revalidation must both approve it. The orchestrator then writes the recovered
+artifact and actual alternate-agent identity to the original step checkpoint,
+marks that checkpoint with the explicit `recovered` marker, and resumes the
+same workflow using the original plan and correlation ID. Completed upstream
+steps are reused; pending downstream DAG steps execute normally. The recovered
+step is not executed a second time.
+
+If recovery or either review rejects, the checkpoint remains failed and no
+downstream step is resumed. A checkpoint with multiple failed steps, missing
+dependencies, a mismatched plan/objective, or a non-retryable failure is rejected
+without attempting automatic recovery. Recovery remains a bounded single-failed-
+step operation; callers must resolve multiple simultaneous failures separately.
+
+```python
+result = await orchestrator.recover_and_resume(
+    plan,
+    objective="Build a secure API",
+    correlation_id=workflow_correlation_id,
+    recovery_engine=recovery_engine,
+    security_reviewer="security-architect",
+    qa_reviewer="qa-engineer",
+)
+if result.resumed and result.workflow is not None:
+    # Continue through the separately governed release/consensus gate.
+    ...
+```
