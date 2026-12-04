@@ -260,3 +260,51 @@ def test_checkpoint_recovery_requires_existing_failed_checkpoint(tmp_path):
             qa_reviewer="qa-engineer",
         ))
     assert service.calls == []
+
+
+
+def test_governed_orchestrator_rejects_ungoverned_recovery_engine(tmp_path):
+    from universal_agent_harness.orchestrator import WorkflowPlan
+
+    service = RecoveryService()
+    registry = UniversalAgentRegistry.load()
+    bus = PersistentMessageBus(tmp_path / "governance.sqlite3")
+    audit = AuditTrail(tmp_path / "orchestrator-audit.sqlite3")
+    policy = AgentPermissionPolicy({
+        "software-architect": PermissionProfile(
+            allowed_agents=frozenset({"backend-engineer", "security-architect", "qa-engineer"}),
+            max_delegation_depth=1,
+        )
+    })
+    orchestrator = AgentOrchestrator(
+        agent_service=service, message_bus=bus,
+        permission_policy=policy, audit_trail=audit,
+        delegating_agent="software-architect",
+    )
+    recovery = AgentRecoveryEngine(agent_service=service, registry=registry)
+    plan = WorkflowPlan("governed-api", (
+        WorkflowStep("implementation", "backend-engineer", "Implement API"),
+    ))
+    plan_json = json.dumps({
+        "name": plan.name,
+        "steps": [{"id": "implementation", "agent": "backend-engineer",
+                   "task": "Implement API", "depends_on": []}],
+    }, sort_keys=True, separators=(",", ":"))
+    bus.start_workflow(
+        correlation_id="governed-recovery", workflow=plan.name,
+        objective="Build API", plan_json=plan_json,
+    )
+    bus.save_workflow_step(
+        correlation_id="governed-recovery", step_id="implementation",
+        agent="backend-engineer", task="Implement API", status="failed",
+        error_type="TimeoutError", attempts=1,
+    )
+    bus.finish_workflow("governed-recovery", status="failed")
+
+    with pytest.raises(ValueError, match="same permission policy and audit trail"):
+        asyncio.run(orchestrator.recover_and_resume(
+            plan, objective="Build API", correlation_id="governed-recovery",
+            recovery_engine=recovery, security_reviewer="security-architect",
+            qa_reviewer="qa-engineer",
+        ))
+    assert service.calls == []
