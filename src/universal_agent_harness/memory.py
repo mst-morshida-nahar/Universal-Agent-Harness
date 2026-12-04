@@ -16,6 +16,11 @@ _SECRET_KEY = re.compile(
     r"(secret|token|password|api[_-]?key|authorization|credential|private[_-]?key)",
     re.IGNORECASE,
 )
+_SECRET_VALUE = re.compile(
+    r"(?i)(\\b(?:api[_-]?key|access[_-]?token|refresh[_-]?token|password|secret)"
+    r"\\s*[:=]\\s*)[^\\s,;]+|\\bBearer\\s+[A-Za-z0-9._~+/=-]+"
+    r"|\\b(?:ghp_|github_pat_|sk-|xox[baprs]-)[A-Za-z0-9_-]{8,}"
+)
 
 
 def _sanitize(value: Any) -> Any:
@@ -24,7 +29,9 @@ def _sanitize(value: Any) -> Any:
                 for k, v in value.items()}
     if isinstance(value, (list, tuple)):
         return [_sanitize(item) for item in value]
-    if value is None or isinstance(value, (str, int, float, bool)):
+    if isinstance(value, str):
+        return _SECRET_VALUE.sub(r"\\1[REDACTED]", value)
+    if value is None or isinstance(value, (int, float, bool)):
         return value
     return str(value)
 
@@ -201,8 +208,8 @@ class AgentMemoryLearningEngine:
         tenant_id = self._required(tenant_id, "tenant_id")
         project_id = self._required(project_id, "project_id")
         correlation_id = self._required(correlation_id, "correlation_id")
-        objective = self._required(objective, "objective")
-        summary = self._required(summary, "summary")
+        objective = _sanitize(self._required(objective, "objective"))
+        summary = _sanitize(self._required(summary, "summary"))
         if outcome not in {"success", "failed"}:
             raise ValueError("outcome must be success or failed")
         if not isinstance(validated, bool) or (validated and outcome != "success"):
@@ -239,9 +246,9 @@ class AgentMemoryLearningEngine:
     ) -> LearningCandidate:
         tenant_id = self._required(tenant_id, "tenant_id")
         project_id = self._required(project_id, "project_id")
-        title = self._required(title, "title")
-        lesson = self._required(lesson, "lesson")
-        domain = self._required(domain, "domain")
+        title = _sanitize(self._required(title, "title"))
+        lesson = _sanitize(self._required(lesson, "lesson"))
+        domain = _sanitize(self._required(domain, "domain"))
         if len(title) + len(lesson) + len(domain) > self.max_record_chars:
             raise ValueError(f"candidate exceeds max_record_chars ({self.max_record_chars})")
         self._authorize(actor, "write", episode_id)
