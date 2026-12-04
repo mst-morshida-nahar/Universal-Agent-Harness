@@ -188,7 +188,10 @@ def test_memory_persists_across_restart_and_redacts_secrets(tmp_path):
 
 
 def test_memory_bounds_record_size_and_search_results(tmp_path):
-    engine, _ = _engine(tmp_path)
+    audit = AuditTrail(tmp_path / "bounded-audit.sqlite3")
+    engine = AgentMemoryLearningEngine(
+        tmp_path / "bounded-memory.sqlite3", audit_trail=audit, max_record_chars=128
+    )
     with pytest.raises(ValueError, match="max_record_chars"):
         engine.record_episode(
             actor="backend-engineer", tenant_id="tenant-a", project_id="project-a",
