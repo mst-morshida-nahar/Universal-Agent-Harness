@@ -159,7 +159,11 @@ class HostEnrollment:
     signing_payload_canonical_json: str = field(repr=False)
 
     @classmethod
-    def from_response(\n        cls, value: Mapping[str, Any], *, display_name: str = "",\n        runtime_version: str = "3.1.0", gateway_version: str = "2.1.0",\n        protocol_version: str = "1.0",\n    ) -> "HostEnrollment":
+    def from_response(
+        cls, value: Mapping[str, Any], *, display_name: str = "",
+        runtime_version: str = "3.1.0", gateway_version: str = "2.1.0",
+        protocol_version: str = "1.0",
+    ) -> "HostEnrollment":
         required = (
             "host_id", "trust_anchor_id", "challenge_id", "challenge", "host_runtime_id",
             "status", "fingerprint_sha256", "expires_at", "signing_payload",
@@ -331,7 +335,11 @@ class FabricHostClient:
         }
         path = f"/v1/workspaces/{self.workspace_id}/runtime/hosts/enroll"
         response = self._request("POST", path, body, authenticated=True)
-        enrollment = HostEnrollment.from_response(\n            response.get("enrollment", {}), display_name=display_name,\n            runtime_version=runtime_version, gateway_version=gateway_version,\n            protocol_version=protocol_version,\n        )
+        enrollment = HostEnrollment.from_response(
+            response.get("enrollment", {}), display_name=display_name,
+            runtime_version=runtime_version, gateway_version=gateway_version,
+            protocol_version=protocol_version,
+        )
         if enrollment.fingerprint_sha256 != identity.fingerprint_sha256:
             raise ValueError("server enrollment fingerprint does not match the local public key")
         if enrollment.host_runtime_id != host_runtime_id:
