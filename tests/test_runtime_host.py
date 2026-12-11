@@ -218,3 +218,66 @@ def test_task_worker_stops_if_lease_renewal_is_rejected():
     )
     with pytest.raises(harness.TaskLeaseLost):
         asyncio.run(worker.run_once())
+
+
+def test_task_api_claim_heartbeat_and_completion_use_user_jwt():
+    responses = iter([
+        {"claim": {
+            "claimed_task_id": "task-uuid",
+            "lease_token": "lease-uuid",
+            "lease_expires_at": "2026-12-11T05:00:00Z",
+            "input_payload": {"objective": "execute"},
+        }},
+        {"renewed": True},
+        {"completed": True},
+    ])
+    requests = []
+
+    def opener(request, timeout):
+        requests.append(request)
+        return FakeResponse(next(responses))
+
+    client = harness.FabricHostClient(
+        project_url="https://example.supabase.co",
+        publishable_key="sb_publishable_test",
+        workspace_id="workspace-uuid",
+        access_token="user-jwt",
+        opener=opener,
+    )
+    lease = client.claim_task(agent_id="agent-uuid", lease_seconds=120)
+    assert lease is not None
+    assert lease.task_id == "task-uuid"
+    assert lease.input_payload == {"objective": "execute"}
+    assert client.heartbeat_task(lease, agent_id="agent-uuid", lease_seconds=120) is True
+    assert client.complete_task(
+        lease, agent_id="agent-uuid", succeeded=True,
+        output_payload={"result": "done"},
+    ) is True
+
+    assert requests[0].full_url.endswith("/v1/workspaces/workspace-uuid/claim")
+    assert requests[1].full_url.endswith("/v1/tasks/task-uuid/heartbeat")
+    assert requests[2].full_url.endswith("/v1/tasks/task-uuid/complete")
+    assert all(request.get_header("Authorization") == "Bearer user-jwt" for request in requests)
+    assert json.loads(requests[0].data) == {"agent_id": "agent-uuid", "lease_seconds": 120}
+    assert json.loads(requests[2].data)["output_payload"] == {"result": "done"}
+
+
+def test_heartbeat_refuses_a_key_that_does_not_match_the_enrollment():
+    enrolled_identity = harness.HostIdentity.generate(key_id="host-key-01")
+    other_identity = harness.HostIdentity.generate(key_id="host-key-01")
+    enrollment = harness.HostEnrollment.from_response(make_enrollment(enrolled_identity))
+    calls = []
+
+    def opener(request, timeout):
+        calls.append(request)
+        return FakeResponse({"accepted": True})
+
+    client = harness.FabricHostClient(
+        project_url="https://example.supabase.co",
+        publishable_key="sb_publishable_test",
+        workspace_id="458a3d49-8bf8-4644-a7e4-38b9a30b1359",
+        opener=opener,
+    )
+    with pytest.raises(ValueError, match="does not match"):
+        client.heartbeat(other_identity, enrollment)
+    assert calls == []
