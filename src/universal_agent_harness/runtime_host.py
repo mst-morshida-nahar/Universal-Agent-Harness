@@ -349,6 +349,8 @@ class FabricHostClient:
     def verify_enrollment(
         self, identity: HostIdentity, enrollment: HostEnrollment
     ) -> dict[str, Any]:
+        if identity.key_id != enrollment.key_id or identity.fingerprint_sha256 != enrollment.fingerprint_sha256:
+            raise ValueError("local host identity does not match the enrollment trust anchor")
         if canonical_json(enrollment.signing_payload) != enrollment.signing_payload_canonical_json:
             raise ValueError("enrollment signing payload changed after receipt")
         body = {
@@ -368,6 +370,8 @@ class FabricHostClient:
     def heartbeat(
         self, identity: HostIdentity, enrollment: HostEnrollment
     ) -> dict[str, Any]:
+        if identity.key_id != enrollment.key_id or identity.fingerprint_sha256 != enrollment.fingerprint_sha256:
+            raise ValueError("local host identity does not match the enrollment trust anchor")
         nonce = base64.b64encode(secrets.token_bytes(32)).decode("ascii")
         sent_at = datetime.now(timezone.utc).isoformat(timespec="milliseconds").replace("+00:00", "Z")
         signed_payload = {
