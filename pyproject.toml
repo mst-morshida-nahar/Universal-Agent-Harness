@@ -13,7 +13,8 @@ dependencies = []
 
 [project.optional-dependencies]
 dev = ["pytest>=8.0"]
-groq = ["groq>=0.11"]\nhost = ["cryptography>=44.0"]
+groq = ["groq>=0.11"]
+host = ["cryptography>=44.0"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
