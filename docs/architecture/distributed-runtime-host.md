@@ -15,7 +15,8 @@ existing Universal Agent Fabric project. It does not create cloud resources.
 The runtime-host tables and Fabric API routes already exist. The Python bridge
 uses the current enrollment, verification, heartbeat, task-claim, lease-renewal,
 and task-completion endpoints. It does not alter the database schema or deploy
-a new Worker.
+a new Worker. The existing Cloudflare Supervisor Worker is left untouched and
+is not yet called directly by this first host-bridge milestone.
 
 ## Install
 
@@ -61,9 +62,10 @@ python -m universal_agent_harness.host_cli enroll
 The CLI:
 
 1. Creates or loads the local Ed25519 key.
-2. Requests a five-minute enrollment challenge from the existing Fabric API.
-3. Compares the local and server public-key fingerprints.
-4. Requires the operator to type `ENROLL` before signing the challenge.
+2. Prints the local fingerprint and requires the operator to type `ENROLL`
+   before creating a remote host record.
+3. Requests a five-minute enrollment challenge from the existing Fabric API.
+4. Compares the local and server public-key fingerprints; a mismatch aborts.
 5. Verifies key ownership with the existing API.
 6. Saves only public enrollment metadata locally.
 7. Sends the first signed heartbeat.
