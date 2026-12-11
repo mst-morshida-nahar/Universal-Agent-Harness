@@ -556,3 +556,24 @@ untrusted contextual hints and continue enforcing their normal tool permissions,
 review gates, and tenant identity boundary. This SQLite implementation provides
 application-level tenant/project filtering, not a hardened multi-tenant database
 service or cryptographic tamper-proof storage.
+
+
+## Distributed runtime host
+
+The optional host bridge connects customer-controlled Python execution nodes to the existing Universal Agent Fabric Supabase project. It supports Ed25519 host enrollment, signed heartbeats, and leased task execution without adding cloud resources.
+
+Install and test:
+
+```bash
+python -m pip install -e ".[dev,host]"
+python -m pytest
+```
+
+Copy `config/runtime-host.env.example` to a private local environment file, provide a current Supabase user access JWT and the project publishable key, then enroll:
+
+```bash
+python -m universal_agent_harness.host_cli enroll
+python -m universal_agent_harness.host_cli watch --interval 30
+```
+
+See [Distributed Runtime Host](docs/architecture/distributed-runtime-host.md) for enrollment, key handling, task-worker integration, and limitations. The host private key stays on the machine; never commit it or use a service-role key as the user JWT.
