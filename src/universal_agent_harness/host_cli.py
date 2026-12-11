@@ -81,6 +81,11 @@ def _load_enrollment(identity: HostIdentity) -> HostEnrollment:
 
 def command_enroll(_: argparse.Namespace) -> int:
     identity = _identity(create=True)
+    print(f"Local public-key fingerprint: {identity.fingerprint_sha256}")
+    confirmation = input("Type ENROLL to register this host key with the Fabric API: ").strip()
+    if confirmation != "ENROLL":
+        print("Enrollment cancelled before creating a remote host record.")
+        return 2
     client = _client(require_user_token=True)
     safe_node = re.sub(r"[^A-Za-z0-9._:-]+", "-", platform.node()).strip("-")[:80] or "personal-host"
     host_runtime_id = os.environ.get("AGENT_HOST_RUNTIME_ID", f"personal-{safe_node}")
@@ -93,14 +98,8 @@ def command_enroll(_: argparse.Namespace) -> int:
         gateway_version=os.environ.get("AGENT_HOST_GATEWAY_VERSION", "2.1.0"),
         protocol_version=os.environ.get("AGENT_HOST_PROTOCOL_VERSION", "1.0"),
     )
-    print(f"Local public-key fingerprint:  {identity.fingerprint_sha256}")
     print(f"Server public-key fingerprint: {enrollment.fingerprint_sha256}")
-    if identity.fingerprint_sha256 != enrollment.fingerprint_sha256:
-        raise RuntimeError("fingerprint mismatch; refusing host enrollment")
-    confirmation = input("Compare the fingerprints, then type ENROLL to verify this host: ").strip()
-    if confirmation != "ENROLL":
-        print("Enrollment verification cancelled; no heartbeat was sent.")
-        return 2
+    # FabricHostClient.enroll has already compared the returned fingerprint.
     verified = client.verify_enrollment(identity, enrollment)
     if verified.get("verified") is not True:
         raise RuntimeError("Fabric API did not verify host key ownership")
