@@ -81,7 +81,7 @@ def _load_enrollment(identity: HostIdentity) -> HostEnrollment:
 def command_enroll(_: argparse.Namespace) -> int:
     identity = _identity(create=True)
     client = _client(require_user_token=True)
-    host_runtime_id = os.environ.get("AGENT_HOST_RUNTIME_ID", f"personal-{platform.node()}")
+    safe_node = re.sub(r"[^A-Za-z0-9._:-]+", "-", platform.node()).strip("-")[:80] or "personal-host"\n    host_runtime_id = os.environ.get("AGENT_HOST_RUNTIME_ID", f"personal-{safe_node}")
     display_name = os.environ.get("AGENT_HOST_DISPLAY_NAME", f"Personal Host ({platform.node()})")
     enrollment = client.enroll(
         identity,
